@@ -13,7 +13,7 @@ const compileRules=file=>ts.transpileModule(fs.readFileSync(file,'utf8'),{compil
 vm.runInNewContext(compileRules('services/planning-time.ts'),{exports:timeRules.exports,Date,Intl});
 vm.runInNewContext(compileRules('services/planningDisplay.ts'),{exports:displayRules.exports,Date,Intl,require:()=>timeRules.exports});
 function harness(demo = true) {
-  let today = '2026-10-13';
+  let today = '2026-10-13', nextStart = today;
   const slots = []; let cursor = 0, focus, alert, tree, revision = 0, load = async () => ({ data: { plans: [current, older] } });
   const deletion = deferred(); let deleteCalls = 0, navigation = 0, cleanup = 0, lastRoute;
   const react = { __esModule: true, createElement: jsx, Fragment: 'Fragment',
@@ -27,14 +27,14 @@ function harness(demo = true) {
     'expo-router': { router: { push: route => { navigation++; lastRoute = route; } }, useFocusEffect: cb => { focus = cb; }, useLocalSearchParams: () => ({}) },
     'react-i18next': { useTranslation: () => ({ t: key => key, i18n: { language: 'fr', resolvedLanguage: 'fr' } }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    '../../hooks/usePlanningClock': {usePlanningClock:()=>({today})},
+    '../../hooks/usePlanningClock': {usePlanningClock:()=>({today, weekStart: nextStart})},
     '../../hooks/useResponsive': { useResponsive: () => ({ gutter: 20 }), contentColumn: () => ({}) },
     '../../hooks/useEntranceReplay': { useEntranceReplay: () => () => true },
     '../../services/presentationMode': { usePresentationMode: () => demo },
     '../../services/planningUpdates': { planningRevision: () => revision, invalidatePlanning: () => { revision++; } },
     '../../services/planningDeletion': { clearDeletedPlanReferences: async () => { cleanup++; } },
     '../../services/weeklyPlanning': { planningStartKey: () => current.weekStart },
-    '../../services/planningDisplay': {...displayRules.exports,displayedPlan:(plans,day=today)=>displayRules.exports.displayedPlan(plans,day)},
+    '../../services/planningDisplay': {...displayRules.exports,displayedPlan:(plans,clock={today,weekStart:nextStart})=>displayRules.exports.displayedPlan(plans,clock)},
     '../../services/api': { apiService: { listMealPlans: () => load(), getMealPlanById: async () => ({ data: { plan: current } }), deleteMealPlan: () => { deleteCalls++; return deletion.promise; } } },
     '../../constants/AppTheme': require('./helpers/ui-theme.cjs'),
     '../../components/planning/PlanningStyles': { planningStyles: {} },
@@ -54,7 +54,7 @@ function harness(demo = true) {
     return nodes(tree).find(n => n.type === 'TouchableOpacity' && text(n).includes(key));
   };
   render();
-  return { render, button, regenerate: () => nodes(tree).find(node => node.type === 'PlanWeekContent').props.onRegenerate(), get lastRoute() { return lastRoute; }, setDay: value => {today=value;}, focus: () => focus(), deleteResult: deletion.resolve, confirm: () => alert[2].find(item => item.style === 'destructive').onPress(), setLoad: fn => { load = fn; },
+  return { render, button, regenerate: () => nodes(tree).find(node => node.type === 'PlanWeekContent').props.onRegenerate(), get lastRoute() { return lastRoute; }, setDay: (value, start = value) => {today=value;nextStart=start;}, focus: () => focus(), deleteResult: deletion.resolve, confirm: () => alert[2].find(item => item.style === 'destructive').onPress(), setLoad: fn => { load = fn; },
     get calls() { return deleteCalls; }, get cleanup() { return cleanup; }, get navigation() { return navigation; }, get planIds() { return slots.find(value => Array.isArray(value) && value.some(v => v?._id))?.map(v => v._id) || []; } };
 }
 (async () => {
@@ -81,5 +81,15 @@ function harness(demo = true) {
   rollover.setDay('2026-10-14');rollover.render();assert(rollover.button('dailyApp.createWeek'),'next local day immediately enables creation despite the legacy seven-day horizon');
   rollover.button('dailyApp.createWeek').props.onPress(); assert.equal(rollover.lastRoute.params.sourcePlanId, undefined, 'creating the next plan does not reload expired preferences');
   assert.equal(rollover.planIds.join(','),'current,older','expired plans stay in history');
-  console.log('Home deletion passed: demo-only action, confirmation, duplicates, failure, empty state, preserved history and stale loading.');
+  // Deleting, then recreating after the 22:00 dinner cutoff: the new week starts tomorrow.
+  const lateEvening = harness(); lateEvening.focus(); await tick(); lateEvening.render();
+  lateEvening.button('planningFlow.deleteAction').props.onPress(); lateEvening.confirm(); await tick();
+  lateEvening.deleteResult({ data: { success: true } }); await tick(); lateEvening.render();
+  lateEvening.setDay('2026-10-13', '2026-10-14'); lateEvening.render();
+  assert(lateEvening.button('dailyApp.createWeek'), 'empty state after deletion');
+  const startsTomorrow = { _id: 'tomorrow', weekStart: '2026-10-14', weekEnd: '2026-10-20', preferences: {cookingDays:[0,1,2,3,4,5,6]}, meals: [] };
+  lateEvening.setLoad(async () => ({ data: { plans: [startsTomorrow, older] } }));
+  lateEvening.focus(); await tick(); lateEvening.render();
+  assert.equal(lateEvening.button('dailyApp.createWeek'), undefined, 'a plan created after 22:00 replaces the empty state immediately');
+  console.log('Home deletion passed: demo-only action, confirmation, duplicates, failure, empty state, late-evening recreation, preserved history and stale loading.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

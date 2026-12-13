@@ -43,9 +43,14 @@ export function formatPlanRange(plan: Pick<MealPlan, 'weekStart' | 'weekEnd'> & 
   return `${formatter.format(new Date(`${plan.weekStart}T12:00:00`))} – ${formatter.format(new Date(`${lastDay}T12:00:00`))}`;
 }
 
-/** Keep the newest active rolling week visible until its final calendar day. */
-export function displayedPlan(plans: MealPlan[], today = planningGenerationWindow().today): MealPlan | undefined {
-  return plans.filter(plan => plan.weekStart <= today && !isPastPlan(plan, today))
+/**
+ * Keep the newest active rolling week visible until its final calendar day.
+ * After the last meal cutoff, new weeks start tomorrow: show one as soon as it exists.
+ */
+export function displayedPlan(plans: MealPlan[], clock: { today: string; weekStart: string } = planningGenerationWindow()): MealPlan | undefined {
+  const { today } = clock;
+  const latestStart = clock.weekStart > today ? clock.weekStart : today;
+  return plans.filter(plan => plan.weekStart <= latestStart && !isPastPlan(plan, today))
     .sort((a, b) => b.weekStart.localeCompare(a.weekStart) || (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
 }
 

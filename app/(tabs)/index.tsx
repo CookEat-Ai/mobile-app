@@ -94,7 +94,7 @@ export default function PlanningScreen() {
   }, [loadPlans, shouldReplay]));
   const ordered = useMemo(() => [...plans].sort((a, b) => b.weekStart.localeCompare(a.weekStart)), [plans]);
   const clock = usePlanningClock();
-  const current = displayedPlan(ordered, clock.today);
+  const current = displayedPlan(ordered, clock);
   const locale = i18n.resolvedLanguage || 'fr';
   const configure = () => {
     if (deleteBusy.current) return;

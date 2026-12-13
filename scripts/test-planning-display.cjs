@@ -53,20 +53,27 @@ for (const zone of ['Europe/Paris', 'America/Los_Angeles']) {
   assert.equal(isPastPlan({ weekStart: '2026-10-19' }, '2026-10-26'), true);
 }
 console.log('Planning display passed: today, empty days, historical weeks, meal order, DST and year boundaries.');
+const shown = (plans, today, weekStart = today) => mod.exports.displayedPlan(plans, { today, weekStart });
 const old = { ...plan, _id: 'old' };
 const rolling = { ...plan, _id: 'rolling', weekStart: '2026-10-07', preferences: {cookingDays: [0,1,2,3,4,5,6]} };
 const newer = { ...plan, _id: 'newer', weekStart: '2026-10-09', preferences: {cookingDays: [0,1,2,3,4,5,6]} };
 const future = { ...plan, _id: 'future', weekStart: '2026-10-14' };
-assert.equal(mod.exports.displayedPlan([old, rolling, future], '2026-10-07'), rolling, 'Wednesday generation is visible immediately');
-assert.equal(mod.exports.displayedPlan([old, rolling, future], '2026-10-12'), rolling, 'a Monday rollover cannot hide an active rolling week');
-assert.equal(mod.exports.displayedPlan([rolling], '2026-10-13'), rolling, 'seventh day remains visible');
-assert.equal(mod.exports.displayedPlan([rolling], '2026-10-14'), undefined, 'renewal is the following Wednesday');
-assert.equal(mod.exports.displayedPlan([rolling, newer, future], '2026-10-10'), newer, 'newest active week wins even with unsorted history');
-assert.equal(mod.exports.displayedPlan([old, future], '2026-10-07'), undefined, 'expired and future plans stay in history');
-assert.equal(mod.exports.displayedPlan([], '2026-10-07'), undefined);
+assert.equal(shown([old, rolling, future], '2026-10-07'), rolling, 'Wednesday generation is visible immediately');
+assert.equal(shown([old, rolling, future], '2026-10-12'), rolling, 'a Monday rollover cannot hide an active rolling week');
+assert.equal(shown([rolling], '2026-10-13'), rolling, 'seventh day remains visible');
+assert.equal(shown([rolling], '2026-10-14'), undefined, 'renewal is the following Wednesday');
+assert.equal(shown([rolling, newer, future], '2026-10-10'), newer, 'newest active week wins even with unsorted history');
+assert.equal(shown([old, future], '2026-10-07'), undefined, 'expired and future plans stay in history');
+assert.equal(shown([], '2026-10-07'), undefined);
 assert.equal(rolling.weekStart, '2026-10-07', 'selection never relabels saved dates');
-assert.equal(mod.exports.displayedPlan([{ ...rolling, preferences: {cookingDays: [0,3]}, meals: [], weekEnd: '2026-10-10' }], '2026-10-11'), undefined, 'saved end date is authoritative');
-console.log('Home rolling-week selection passed: Wednesday start, Monday rollover, expiry, newer weeks and history preservation.');
+assert.equal(shown([{ ...rolling, preferences: {cookingDays: [0,3]}, meals: [], weekEnd: '2026-10-10' }], '2026-10-11'), undefined, 'saved end date is authoritative');
+// After the 22:00 dinner cutoff, a new plan starts tomorrow and must replace the empty state at once.
+const tomorrow = { ...plan, _id: 'tomorrow', weekStart: '2026-10-14', preferences: {cookingDays: [0,1,2,3,4,5,6]} };
+assert.equal(shown([tomorrow], '2026-10-13', '2026-10-14'), tomorrow, 'a late-evening plan starting tomorrow is shown immediately');
+assert.equal(shown([rolling, tomorrow], '2026-10-13', '2026-10-14'), tomorrow, 'a late-evening plan wins over the week ending today');
+assert.equal(shown([rolling], '2026-10-13', '2026-10-14'), rolling, 'the week ending today stays visible until midnight');
+assert.equal(shown([{ ...tomorrow, weekStart: '2026-10-15' }], '2026-10-13', '2026-10-14'), undefined, 'plans beyond the next start stay in history');
+console.log('Home rolling-week selection passed: Wednesday start, Monday rollover, expiry, newer weeks, late-evening start and history preservation.');
 
 const slotPlan = { weekStart: '2026-10-05', preferences: { includeSnack: false }, meals: [
   { slotId: 'dinner', dayIndex: 0, mealType: 'dinner', position: 0 },
@@ -80,6 +87,6 @@ assert.equal(slots[3].meal.slotId, 'dinner');
 assert.equal(mod.exports.planningDaySlots({ ...slotPlan, preferences: { includeSnack: true } }, 0).map(slot => slot.mealType).join(','), 'breakfast,lunch,snack,dinner');
 console.log('Planning slots passed: afternoon snack and empty slots in meal order.');
 
-assert.equal(mod.exports.displayedPlan([plan], "2026-09-30"),plan,"last actual planned day remains visible");
-assert.equal(mod.exports.displayedPlan([plan], "2026-10-01"),undefined,"renewal starts the day after the final actual day, even for legacy seven-day horizons");
+assert.equal(shown([plan], "2026-09-30"),plan,"last actual planned day remains visible");
+assert.equal(shown([plan], "2026-10-01"),undefined,"renewal starts the day after the final actual day, even for legacy seven-day horizons");
 assert.equal(isPastPlan({...plan,preferences:{cookingDays:[0,4]},meals:[]},"2026-10-02"),false,"removing meals does not erase a configured final day");
