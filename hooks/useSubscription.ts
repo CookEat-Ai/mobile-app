@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
+import { subscribeAccessActivated } from '../services/reviewerAccess';
 import revenueCatService, { SubscriptionStatus } from '../config/revenuecat';
 
 export const useSubscription = () => {
@@ -13,6 +14,8 @@ export const useSubscription = () => {
 
   useEffect(() => {
     loadSubscriptionStatus();
+    // An access code can be entered from any screen, without leaving it.
+    return subscribeAccessActivated(() => { void loadSubscriptionStatus(); });
   }, []);
 
   const loadSubscriptionStatus = async () => {

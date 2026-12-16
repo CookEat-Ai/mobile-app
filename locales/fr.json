@@ -1012,9 +1012,6 @@
     "processing": "Traitement de ta liste..."
   },
   "paywall": {
-    "reviewerAccessTitle": "Accès administrateur",
-    "reviewerAccessDescription": "Saisis ton code administrateur.",
-    "reviewerAccessPlaceholder": "Code d’accès",
     "billedAnnually": "facturé {{price}} par an",
     "weeklyPlanning": {
       "headline": "Mange mieux, à ton rythme.",
@@ -2473,14 +2470,15 @@
     "weekHelp": "Retrouve ensuite tes repas et leurs apports en protéines dans le planning.",
     "analyzing": "Analyse en cours…"
   },
-  "presentationMode": {
-    "title": "Mode présentation",
-    "code": "Code d’accès",
-    "activate": "Activer",
-    "deactivate": "Désactiver",
-    "invalid": "Code incorrect",
-    "enabled": "Mode présentation activé.",
-    "disabled": "Mode présentation désactivé."
+  "accessCode": {
+    "title": "Code d’accès",
+    "description": "Saisis le code que CookEat t’a donné.",
+    "placeholder": "Code d’accès",
+    "submit": "Valider",
+    "invalid": "Ce code n’est pas valide.",
+    "error": "Impossible de vérifier le code pour le moment. Réessaie dans quelques minutes.",
+    "activated": "C’est bon : tout est débloqué !",
+    "leavePresentation": "Quitter le mode présentation"
   },
   "pantryReview": {
     "foundTitle": "Voici ce qu’on a trouvé",

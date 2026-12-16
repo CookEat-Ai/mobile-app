@@ -1,5 +1,5 @@
 import { MODAL_ROUTE_ANIMATION, PHOTO_CAPTURE_ROUTE_OPTIONS } from '../constants/ModalPresentation';
-import { PresentationModeControl } from '../components/PresentationModeControl';
+import { AccessCodeControl } from '../components/AccessCodeControl';
 import { MotionPreferencesProvider } from '../contexts/MotionPreferences';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -431,7 +431,7 @@ function RootLayout() {
             <TrialReminderLifecycle revenueCatReady={revenueCatReady} />
             <NotificationLifecycle />
             <DevOnboardingResetButton />
-            <PresentationModeControl />
+            <AccessCodeControl />
             <Stack screenOptions={{ headerShown: false, statusBarStyle: 'dark', statusBarHidden: false }}>
               <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
               <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'none' }} />

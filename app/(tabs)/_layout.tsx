@@ -1,5 +1,5 @@
 import { AppRadii, AppTheme as theme } from '../../constants/AppTheme';
-import { createSettingsTapDetector, requestPresentationModePrompt } from '../../services/presentationModeTrigger';
+import { createSettingsTapDetector, requestAccessCodePrompt } from '../../services/accessCodeTrigger';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs, router } from 'expo-router';
 import React, { useRef } from 'react';
@@ -26,7 +26,7 @@ export default function TabLayout() {
         initialRouteName="tracking"
         screenListeners={({ route }) => ({
           tabPress: () => {
-            if (__DEV__ && settingsTaps.current(route.name === 'profile', Date.now())) requestPresentationModePrompt();
+            if (__DEV__ && settingsTaps.current(route.name === 'profile', Date.now())) requestAccessCodePrompt();
           },
         })}
         screenOptions={{

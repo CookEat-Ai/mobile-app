@@ -1,9 +1,9 @@
 const listeners = new Set<() => void>();
-export function subscribePresentationModePrompt(listener: () => void) {
+export function subscribeAccessCodePrompt(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
-export function requestPresentationModePrompt() { listeners.forEach(listener => listener()); }
+export function requestAccessCodePrompt() { listeners.forEach(listener => listener()); }
 
 /** Seven consecutive Settings presses; another tab or a pause resets the sequence. */
 export function createSettingsTapDetector() {

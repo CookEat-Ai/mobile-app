@@ -1006,9 +1006,6 @@
     "processing": "Processing your list..."
   },
   "paywall": {
-    "reviewerAccessTitle": "Administrator access",
-    "reviewerAccessDescription": "Enter your administrator code.",
-    "reviewerAccessPlaceholder": "Access code",
     "billedAnnually": "billed {{price}} yearly",
     "weeklyPlanning": {
       "headline": "Eat better, at your own pace.",
@@ -2467,14 +2464,15 @@
     "weekHelp": "Your meals and their protein amounts will appear in your plan.",
     "analyzing": "Analyzing…"
   },
-  "presentationMode": {
-    "title": "Presentation mode",
-    "code": "Access code",
-    "activate": "Activate",
-    "deactivate": "Deactivate",
-    "invalid": "Incorrect code",
-    "enabled": "Presentation mode enabled.",
-    "disabled": "Presentation mode disabled."
+  "accessCode": {
+    "title": "Access code",
+    "description": "Enter the code CookEat gave you.",
+    "placeholder": "Access code",
+    "submit": "Confirm",
+    "invalid": "This code isn’t valid.",
+    "error": "We can’t check the code right now. Try again in a few minutes.",
+    "activated": "You’re all set: everything is unlocked!",
+    "leavePresentation": "Turn off presentation mode"
   },
   "pantryReview": {
     "foundTitle": "Here’s what we found",

@@ -1,14 +1,14 @@
 import { AppSpinner as ActivityIndicator } from '../components/ui/AppSpinner';
-import { AppModal as Modal } from '../components/ui/AppModal';
+import { AccessCodeModal } from '../components/AccessCodeModal';
 import { AppTheme as designTheme, AppRadii } from '../constants/AppTheme';
-import { activateReviewerAccess } from '../services/reviewerAccess';
+import { consumeRecentActivation } from '../services/reviewerAccess';
 import { CREATOR_PROMO_CODES_ENABLED } from '../config/storeCompliance';
 import { NavigationIconButton } from '../components/NavigationIconButton';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { feedback } from '../services/haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StyleSheet, View, Text, TouchableOpacity, Animated, Easing, Image, Platform, BackHandler, Alert, TextInput, Keyboard, Pressable } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Animated, Easing, Image, Platform, BackHandler, Alert, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Purchases, { PurchasesOffering, PurchasesPackage } from 'react-native-purchases';
 import { PaywallView } from '../components/PaywallView';
@@ -188,9 +188,6 @@ export default function PaywallScreen() {
   const [hasOfferingsError, setHasOfferingsError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [showCodeModal, setShowCodeModal] = useState(false);
-  const [codeInput, setCodeInput] = useState('');
-  const [codeLoading, setCodeLoading] = useState(false);
-  const [codeError, setCodeError] = useState('');
 //
   const openSecretCodeEntry = useCallback((trigger: string) => {
     feedback.success();
@@ -198,7 +195,6 @@ export default function PaywallScreen() {
       ...paywallAnalyticsProperties,
       trigger,
     });
-    setCodeError('');
     setShowCodeModal(true);
   }, [paywallAnalyticsProperties]);
 //
@@ -227,34 +223,24 @@ export default function PaywallScreen() {
     };
   }, [showCodeModal, openSecretCodeEntry]);
 //
-  const handleSubmitSecretCode = async () => {
-    const trimmed = codeInput.trim();
-    if (!trimmed) return;
-    Keyboard.dismiss();
-    setCodeError('');
-    setCodeLoading(true);
-    try {
-      if (!await activateReviewerAccess(trimmed)) {
-        setCodeError(t('paywall.promoCodeInvalidMessage'));
-        return;
-      }
-      if (shouldCompleteOnPurchase) {
-        await analytics.completeOnboarding({
-          ...paywallAnalyticsProperties,
-          completion_method: 'admin_access',
-        });
-      }
-      analytics.track('paywall_admin_access_activated', paywallAnalyticsProperties);
-      setShowCodeModal(false);
-      setCodeInput('');
-      router.replace('/(tabs)' as any);
-    } catch {
-      setCodeError(t('paywall.promoCodeError'));
-    } finally {
-      setCodeLoading(false);
+  const finishAccessActivation = useCallback(async () => {
+    consumeRecentActivation();
+    if (shouldCompleteOnPurchase) {
+      await analytics.completeOnboarding({
+        ...paywallAnalyticsProperties,
+        completion_method: 'admin_access',
+      });
     }
-  };
-//
+    analytics.track('paywall_admin_access_activated', paywallAnalyticsProperties);
+    setShowCodeModal(false);
+    router.replace('/(tabs)' as any);
+  }, [paywallAnalyticsProperties, shouldCompleteOnPurchase]);
+  // Code already entered by shaking the phone earlier in the onboarding: nothing to ask again.
+  useEffect(() => {
+    if (showCodeModal || !consumeRecentActivation()) return;
+    finishAccessActivation().catch(error => console.warn('Fin du paywall après code impossible:', error));
+  }, [finishAccessActivation, showCodeModal]);
+
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinResult, setSpinResult] = useState<number | null>(null);
   const [wheelVariant, setWheelVariant] = useState<'A' | 'B'>('A');
@@ -876,50 +862,7 @@ export default function PaywallScreen() {
         importantForAccessibility="no-hide-descendants"
       />
 
-      <Modal
-        visible={showCodeModal}
-        transparent
-        onRequestClose={() => setShowCodeModal(false)}
-      >
-        <Pressable style={styles.codeBackdrop} onPress={() => setShowCodeModal(false)}>
-          <Pressable style={styles.codeCard} onPress={() => { }}>
-            <Text style={styles.codeTitle}>{t('paywall.reviewerAccessTitle')}</Text>
-            <Text style={styles.codeDescription}>{t('paywall.reviewerAccessDescription')}</Text>
-
-            <TextInput
-              style={styles.codeInput}
-              value={codeInput}
-              onChangeText={(text) => { setCodeInput(text); setCodeError(''); }}
-              placeholder={t('paywall.reviewerAccessPlaceholder')}
-              placeholderTextColor="#AEAEB2"
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoFocus
-              returnKeyType="done"
-              onSubmitEditing={handleSubmitSecretCode}
-              editable={!codeLoading}
-            />
-
-            {codeError ? <Text style={styles.codeError}>{codeError}</Text> : null}
-
-            <TouchableOpacity
-              style={[styles.codeSubmit, (!codeInput.trim() || codeLoading) && styles.codeSubmitDisabled]}
-              onPress={handleSubmitSecretCode}
-              disabled={!codeInput.trim() || codeLoading}
-              activeOpacity={0.85}
-            >
-              {codeLoading
-                ? <ActivityIndicator color="#fff" />
-                : <Text style={styles.codeSubmitText}>{t('onboardingPromoCode.validate')}</Text>}
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={() => setShowCodeModal(false)} hitSlop={8}>
-              <Text style={styles.codeCancel}>{t('common.cancel')}</Text>
-            </TouchableOpacity>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      <AccessCodeModal visible={showCodeModal} onClose={() => setShowCodeModal(false)} onActivated={finishAccessActivation} />
 
       {viewState === 'WHEEL' ? (
         <Animated.View style={[styles.container, styles.wheelContainer, { opacity: fadeAnim }]}>
@@ -1104,70 +1047,6 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     zIndex: 50,
-  },
-  codeBackdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-  },
-  codeCard: {
-    backgroundColor: designTheme.cream,
-    borderRadius: AppRadii.card,
-    padding: 24,
-    gap: 14,
-    alignItems: 'center',
-  },
-  codeTitle: {
-    fontSize: font(22),
-    fontFamily: 'Degular',
-    color: Colors.light.text,
-    textAlign: 'center',
-  },
-  codeDescription: {
-    fontSize: font(14),
-    fontFamily: 'CronosPro',
-    color: Colors.light.textSecondary,
-    textAlign: 'center',
-  },
-  codeInput: {
-    width: '100%',
-    backgroundColor: designTheme.surface,
-    borderRadius: AppRadii.control,
-    borderWidth: 2,
-    borderColor: Colors.light.border,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    fontSize: font(18),
-    fontFamily: 'Degular',
-    color: Colors.light.text,
-    textAlign: 'center',
-  },
-  codeError: {
-    fontSize: font(13),
-    fontFamily: 'CronosPro',
-    color: '#D9534F',
-    textAlign: 'center',
-  },
-  codeSubmit: {
-    width: '100%',
-    backgroundColor: Colors.light.button,
-    paddingVertical: 16,
-    borderRadius: AppRadii.pill,
-    alignItems: 'center',
-  },
-  codeSubmitDisabled: {
-    opacity: 0.5,
-  },
-  codeSubmitText: {
-    color: '#fff',
-    fontSize: font(17),
-    fontFamily: 'Degular',
-  },
-  codeCancel: {
-    fontSize: font(15),
-    fontFamily: 'CronosPro',
-    color: Colors.light.textSecondary,
-    textDecorationLine: 'underline',
   },
   container: {
     flex: 1,

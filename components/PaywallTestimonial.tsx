@@ -25,7 +25,7 @@ export function PaywallTestimonial({ testimonialKey, style, onPress }: Props) {
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={onPress ? t('paywall.reviewerAccessTitle') : undefined}
+      accessibilityLabel={onPress ? t('accessCode.title') : undefined}
     >
       <View style={styles.header}>
         <Text style={styles.author}>{t(authorKey)}</Text>

@@ -444,10 +444,10 @@ class ApiService {
   }
 
   async getAdminAccess() {
-    return this.request<{ active: boolean; expiresAt: string | null }>('/user/admin-access', {}, 8000);
+    return this.request<{ active: boolean; presentationMode?: boolean; expiresAt: string | null }>('/user/admin-access', {}, 8000);
   }
   async activateAdminAccess(code: string) {
-    return this.request<{ active: boolean; expiresAt: string | null }>('/user/admin-access', {
+    return this.request<{ active: boolean; presentationMode?: boolean; expiresAt: string | null }>('/user/admin-access', {
       method: 'POST', body: JSON.stringify({ code }),
     }, 8000);
   }
