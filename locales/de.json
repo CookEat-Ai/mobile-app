@@ -1749,8 +1749,9 @@
     "importHandoff": "Perfekt. Holen wir dein erstes importiertes Rezept 👇",
     "welcomeSocialProof": "Schon über {{total}} Mahlzeiten für eine bessere Ernährung erstellt",
     "photoTracking": {
-      "title": "Ein Foto, dein Überblick.",
-      "subtitle": "Fotografiere deinen Teller: CookEat erkennt jedes Lebensmittel und berechnet Kalorien und Makros.",
+      "title": "Deine Kalorien mit einem Foto",
+      "badge": "Zusätzlich zu deinem Plan",
+      "subtitle": "CookEat erfasst auch deine Mahlzeiten: Fotografiere einen beliebigen Teller, CookEat erkennt jedes Lebensmittel und berechnet Kalorien und Makros.",
       "cardTitle": "Fotografiere deine Mahlzeit",
       "correct": "Die Lebensmittel erscheinen nach und nach. Passe die Mengen vor dem Speichern an.",
       "try": "Mein Essen analysieren",

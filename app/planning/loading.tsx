@@ -105,7 +105,11 @@ export default function PlanningLoadingScreen() {
     })();
   }, [allowShopping, rawConfig, replace, presentation, subscriptionLoading, subscriptionStatus.isSubscribed, t, finishLoadingBar, resetLoadingBar]);
 
-  if (!error) return <View style={{ flex: 1 }}><PlanningFlowHeader /><View style={{ flex: 1 }}><PlanningLoadingView ready={loadingReady} onComplete={completeLoadingBar} /></View></View>;
+  // One gradient from the very top: the brand header floats over the full-screen loading view.
+  if (!error) return <View style={{ flex: 1 }}>
+    <PlanningLoadingView ready={loadingReady} onComplete={completeLoadingBar} />
+    <View pointerEvents="box-none" style={styles.floatingHeader}><PlanningFlowHeader transparent /></View>
+  </View>;
 
   return (
     <LinearGradient colors={[designTheme.background, '#FFFFFF']} style={[styles.fill, { paddingBottom: insets.bottom }]}>
@@ -123,6 +127,7 @@ export default function PlanningLoadingScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  floatingHeader: { position: 'absolute', top: 0, left: 0, right: 0 },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
   mascot: { width: 130, height: 130, marginBottom: 24 },
   title: { marginTop: 20, fontFamily: 'Degular', fontSize: 30, lineHeight: 34, color: Colors.light.text, textAlign: 'center' },

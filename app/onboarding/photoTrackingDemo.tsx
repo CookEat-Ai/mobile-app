@@ -1,10 +1,10 @@
 import { AppSpinner as ActivityIndicator } from '../../components/ui/AppSpinner';
 import { useResponsive } from '../../hooks/useResponsive';
 import { FORM_CONTENT_MAX_WIDTH, rw } from '../../constants/Layout';
-import { AppRadii, AppTheme as designTheme, appStyles } from '../../constants/AppTheme';
+import { AppRadii, AppTheme as designTheme } from '../../constants/AppTheme';
 import { Colors } from '../../constants/Colors';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -65,6 +65,7 @@ export default function PhotoTrackingDemoScreen() {
     <OnboardingScrollView stepKey={completedId || 'invitation'} showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingHorizontal: Math.max(24, gutter), paddingBottom: (meal ? 140 : 196) + insets.bottom }]}>
       <Image source={require('../../assets/images/mascot.png')} contentFit="contain" transition={0} style={styles.mascot} />
       <EntranceView entranceIndex={1}>
+        {!meal && <View style={styles.badge}><Ionicons name="add-circle" size={15} color={Colors.light.button} /><Text style={styles.badgeText}>{t('onboarding.photoTracking.badge')}</Text></View>}
         <Text accessibilityRole="header" style={styles.title}>{t(meal ? 'onboarding.photoTracking.savedTitle' : 'onboarding.photoTracking.title')}</Text>
         <Text style={styles.subtitle}>{t(meal ? 'onboarding.photoTracking.savedBody' : 'onboarding.photoTracking.subtitle')}</Text>
       </EntranceView>
@@ -78,8 +79,8 @@ export default function PhotoTrackingDemoScreen() {
         </> : <PhotoTrackingPreview />}
       </EntranceView>
     </OnboardingScrollView>
-    {!meal && <TouchableOpacity accessibilityRole="button" onPress={next} style={[styles.skip, { bottom: insets.bottom + 98 }]}><Text style={appStyles.textAction}>{t('onboarding.photoTracking.later')}</Text></TouchableOpacity>}
-    <OnboardingFooter label={t(meal ? 'onboarding.continue' : 'onboarding.photoTracking.try')} onPress={meal ? next : start} icon={meal ? undefined : 'camera'} loading={loading} backgroundColor={designTheme.cream} />
+    <OnboardingFooter label={t(meal ? 'onboarding.continue' : 'onboarding.photoTracking.try')} onPress={meal ? next : start} icon={meal ? undefined : 'camera'} loading={loading} backgroundColor={designTheme.cream}
+      secondaryLabel={meal ? undefined : t('onboarding.photoTracking.later')} onSecondaryPress={next} />
   </View>;
 }
 // Mirrors the question steps in formQuestion.tsx so this screen reads as one more step.
@@ -91,6 +92,8 @@ const styles = StyleSheet.create({
   progressTrackContainer: { flex: 1, height: 36, justifyContent: 'center' },
   scrollContent: { flexGrow: 1, width: '100%', maxWidth: FORM_CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 24 },
   mascot: { width: rw(0.25), height: rw(0.25), alignSelf: 'center', transform: [{ rotate: '20deg' }] },
+  badge: { alignSelf: 'center', flexDirection: 'row', gap: 6, alignItems: 'center', marginTop: 4, marginBottom: 12, backgroundColor: designTheme.yellowSoft, borderRadius: AppRadii.pill, paddingHorizontal: 12, minHeight: 30 },
+  badgeText: { color: Colors.light.button, fontFamily: 'CronosProBold', fontSize: 13 },
   title: { textAlign: 'center', fontSize: rw(0.08), lineHeight: rw(0.1), fontFamily: 'Degular', color: Colors.light.text },
   subtitle: { marginTop: 12, marginBottom: 32, paddingHorizontal: 12, textAlign: 'center', fontSize: 16, lineHeight: 22, fontFamily: 'CronosPro', color: Colors.light.textSecondary },
   cardsContainer: { width: '100%', gap: 16, paddingBottom: 12 },
@@ -100,5 +103,4 @@ const styles = StyleSheet.create({
   cardTitle: { flex: 1, fontSize: rw(0.05), lineHeight: rw(0.06), fontFamily: 'Degular', color: Colors.light.text },
   cardTitleSelected: { color: Colors.light.button },
   loader: { flex: 1 },
-  skip: { position: 'absolute', left: 24, right: 24, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });

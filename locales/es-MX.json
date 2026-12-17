@@ -1749,8 +1749,9 @@
     "importHandoff": "Perfecto. Vamos por tu primera receta importada 👇",
     "welcomeSocialProof": "Más de {{total}} comidas creadas para comer mejor",
     "photoTracking": {
-      "title": "Una foto, tu balance.",
-      "subtitle": "Toma una foto de tu plato: CookEat reconoce cada alimento y calcula tus calorías y macros.",
+      "title": "Tus calorías con una foto",
+      "badge": "Además de tu plan",
+      "subtitle": "CookEat también registra tus comidas: toma una foto de cualquier plato y CookEat reconoce cada alimento y calcula tus calorías y macros.",
       "cardTitle": "Fotografía tu comida",
       "correct": "Los alimentos aparecen uno a uno. Ajusta las cantidades antes de guardar.",
       "try": "Analizar mi comida",

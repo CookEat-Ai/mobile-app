@@ -1,6 +1,6 @@
 import { AppSpinner as ActivityIndicator } from '../ui/AppSpinner';
 import { useResponsive } from '../../hooks/useResponsive';
-import { AppTheme as designTheme, AppRadii } from '../../constants/AppTheme';
+import { AppTheme as designTheme, AppRadii, appStyles } from '../../constants/AppTheme';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +15,9 @@ type Props = {
   loading?: boolean;
   backgroundColor?: string;
   icon?: keyof typeof Ionicons.glyphMap;
+  /** Optional text action shown under the main button, as on the other skippable steps. */
+  secondaryLabel?: string;
+  onSecondaryPress?: () => void;
 };
 
 /**
@@ -28,6 +31,8 @@ export function OnboardingFooter({
   loading = false,
   backgroundColor = designTheme.background,
   icon,
+  secondaryLabel,
+  onSecondaryPress,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { gutter } = useResponsive();
@@ -48,6 +53,11 @@ export function OnboardingFooter({
           </View>
         )}
       </TouchableOpacity>
+      {secondaryLabel && onSecondaryPress && (
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.6} disabled={loading} onPress={onSecondaryPress} style={styles.secondary}>
+          <Text style={appStyles.textAction}>{secondaryLabel}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -77,6 +87,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   disabled: { opacity: 0.58 },
+  secondary: { minHeight: 44, marginTop: 6, alignItems: 'center', justifyContent: 'center' },
   content: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { color: designTheme.onPrimary, fontFamily: 'Degular', fontSize: 20 },
 });

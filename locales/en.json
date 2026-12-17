@@ -1749,8 +1749,9 @@
     "importHandoff": "Perfect. Let's get your first imported recipe 👇",
     "welcomeSocialProof": "Over {{total}} meals already created to eat better",
     "photoTracking": {
-      "title": "One photo, your nutrition.",
-      "subtitle": "Snap your plate: CookEat recognizes each food and works out your calories and macros.",
+      "title": "Your calories in one photo",
+      "badge": "On top of your meal plan",
+      "subtitle": "CookEat also tracks your meals: snap any plate and it recognizes each food and works out your calories and macros.",
       "cardTitle": "Take a photo of your meal",
       "correct": "Foods appear one by one. Adjust the amounts before saving.",
       "try": "Analyse my meal",
