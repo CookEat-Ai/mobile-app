@@ -82,5 +82,22 @@ assert.equal(tracking.normalizeWeightLogs([{ date: '2025-02-30', weight: 60 }, {
   assert.equal((await fitness.loadFitnessProfile()).dailyCalorieAdjustment, 0);
   memory.set(tracking.WEIGHT_LOGS_KEY, 'broken JSON');
   assert.equal((await tracking.loadWeightTracking(await fitness.loadFitnessProfile(), today)).logs.length, 0);
+  // Grossesse et allaitement : pas de proposition pendant la grossesse, statut lu et transmis au planning.
+  const woman = { ...profile, sex: 'female', goal: 'lose_weight', currentWeightKg: 80, nutritionWeightKg: 80, targetWeightKg: 70 };
+  const heavy = flat.map(e => ({ ...e, weight: 80 }));
+  assert.equal(evaluate(heavy, woman).adjustment, -100);
+  for (const maternalStatus of ['pregnant_early', 'pregnant_late']) assert.equal(evaluate(heavy, { ...woman, maternalStatus }).status, 'pregnancy');
+  assert.equal(evaluate(heavy, { ...woman, maternalStatus: 'breastfeeding' }).status !== 'pregnancy', true);
+  assert.equal(tracking.weightReviewContext({ ...woman, maternalStatus: 'none' }), tracking.weightReviewContext({ ...woman, maternalStatus: undefined }), 'aucune remise à zéro pour les profils existants');
+  assert.notEqual(tracking.weightReviewContext({ ...woman, maternalStatus: 'breastfeeding' }), tracking.weightReviewContext(woman));
+  memory.set('sex', 'female'); memory.set('maternalStatus', 'breastfeeding');
+  const loaded = await fitness.loadFitnessProfile();
+  assert.equal(loaded.maternalStatus, 'breastfeeding');
+  assert.equal(fitness.fitnessProfileToPlanningPreferences(loaded).nutritionProfile.maternalStatus, 'breastfeeding');
+  memory.set('maternalStatus', 'nonsense');
+  assert.equal((await fitness.loadFitnessProfile()).maternalStatus, 'none');
+  memory.set('sex', 'male'); memory.set('maternalStatus', 'pregnant_late');
+  assert.equal((await fitness.loadFitnessProfile()).maternalStatus, 'none', 'statut ignoré pour un homme');
+  memory.delete('maternalStatus');
   console.log('Weight tracking checks passed: sparse/noisy/stale data, trend windows, stable budgets, accept/decline, double tap, persistence and planning payload.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

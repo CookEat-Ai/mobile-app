@@ -87,6 +87,9 @@
         "diet": "Diet",
         "cuisines": "Selected cuisines",
         "avoid": "Foods to avoid"
+      },
+      "maternal": {
+        "proof": "These are general references. Your doctor or midwife knows your situation best."
       }
     },
     "goal": {
@@ -275,7 +278,7 @@
         "false": "No, three meals are enough"
       },
       "cookingTime": {
-        "less_than_30_minutes": "Under 30 minutes",
+        "less_than_30_minutes": "20 min max",
         "between_30_minutes_and_1_hour": "Under 60 minutes",
         "more_than_1_hour": "More than one hour"
       },
@@ -733,7 +736,7 @@
       "durationHelp": "Limit the suggested duration for each meal.",
       "duration": {
         "all": "Any duration",
-        "fast": "Under 30 min",
+        "fast": "20 min max",
         "medium": "Under 60 min"
       },
       "nextPlanNotice": "These settings will apply to your next meal plan.",
@@ -2152,7 +2155,10 @@
       "extracting_transcript": "Reading the subtitles…",
       "downloading_audio": "Listening to the video…",
       "transcribing": "Transcribing the instructions…",
-      "creating_recipe": ["Creating recipe...", "Adapting it to your goal..."],
+      "creating_recipe": [
+        "Creating recipe...",
+        "Adapting it to your goal..."
+      ],
       "saving": "Adapting it to your goal...",
       "done": "Recipe ready!"
     },
@@ -2314,7 +2320,8 @@
       "steady": "The trend does not call for a change right now. Keep your current targets.",
       "adjust": "The trend suggests a small adjustment may help.",
       "limit": "We have reached the limit of simple adjustments. Review your activity and intake with a professional before going further.",
-      "reached": "Your average weight has reached your target. Review your next steps before changing your intake."
+      "reached": "Your average weight has reached your target. Review your next steps before changing your intake.",
+      "pregnancy": "Weight gain is expected during pregnancy, so we don’t suggest calorie changes based on your weight. Follow your doctor’s or midwife’s advice."
     },
     "proposalHint": "If you followed your current targets over the past few weeks, you can try this change. Existing meal plans stay the same.",
     "confirmTitle": "Adjust my intake?",
@@ -2734,5 +2741,67 @@
     "enableNotifications": "Notifications are turned off. Tap here to turn them on.",
     "loadError": "Couldn’t load your reminders. Try again.",
     "saveError": "Couldn’t save your times. Try again."
+  },
+  "maternal": {
+    "question": {
+      "title": "Are you pregnant or breastfeeding?",
+      "subtitle": "Your needs change during these periods. We only use your answer to adjust your targets."
+    },
+    "options": {
+      "none": "No",
+      "pregnant_early": "Pregnant, 1st trimester",
+      "pregnant_late": "Pregnant, 2nd or 3rd trimester",
+      "breastfeeding": "Breastfeeding",
+      "postpartum": "I had a baby recently, not breastfeeding"
+    },
+    "reflection": {
+      "pregnant_early": {
+        "title": "No weight-loss goal during pregnancy",
+        "subtitle": "We plan balanced meals that cover your usual needs. In the 1st trimester, you don’t need extra calories yet."
+      },
+      "pregnant_late": {
+        "title": "No weight-loss goal during pregnancy",
+        "subtitle": "We plan balanced meals and add about 340 kcal a day, the usual reference for the 2nd and 3rd trimesters."
+      },
+      "breastfeeding": {
+        "title": "Your targets include breastfeeding",
+        "subtitle": "We add about 330 kcal a day for milk, never go below 1,800 kcal, and keep any weight loss gradual."
+      },
+      "postpartum": {
+        "title": "Gentle targets after your baby",
+        "subtitle": "If you want to lose weight, we keep the pace gradual: at most 300 kcal a day below your needs."
+      }
+    },
+    "explanation": {
+      "pregnant_early": "Pregnancy, 1st trimester: no weight-loss or weight-gain adjustment, and at least 1,800 kcal a day.",
+      "pregnant_late": "Pregnancy, 2nd or 3rd trimester: about 340 kcal a day added, no weight-loss or weight-gain adjustment, and at least 1,800 kcal a day.",
+      "breastfeeding": "Breastfeeding: about 330 kcal a day added for milk, at least 1,800 kcal a day, and a deficit of at most 300 kcal.",
+      "postpartum": "After a birth: any deficit stays at most 300 kcal a day."
+    },
+    "card": {
+      "title": "Pregnancy and breastfeeding",
+      "change": "Change",
+      "modalTitle": "Your situation right now",
+      "updated": "Targets updated for your next meal plans.",
+      "pregnancyGoal": "During pregnancy, your goal switches to balanced meals."
+    },
+    "pain": {
+      "title": "What’s hardest for you right now?",
+      "subtitle": "Pick the one that weighs on you most.",
+      "options": {
+        "no_time": "No time to cook",
+        "skipped_meals": "I skip meals or eat on the go",
+        "hungry": "I’m hungry all the time",
+        "energy": "I’m low on energy",
+        "digestion": "My digestion isn’t the same"
+      },
+      "answers": {
+        "no_time": "Short on time: pick “20 min max” a little later, and your plan will only keep recipes ready in 20 minutes or less.",
+        "skipped_meals": "Your plan has 4 meals a day, snack included, so meals are already decided.",
+        "hungry": "Every day includes an afternoon snack, and meals sized to cover your needs.",
+        "energy": "Regular, balanced meals through the day, snack included. If tiredness lasts, talk to your doctor or midwife.",
+        "digestion": "Varied home-cooked meals. If your digestion bothers you, talk to your doctor or midwife."
+      }
+    }
   }
 }

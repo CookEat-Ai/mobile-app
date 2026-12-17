@@ -1,4 +1,4 @@
-import { calculateNutritionTargets, isTargetWeightSupported, normalizeFitnessGoal } from './nutritionModel';
+import { calculateNutritionTargets, isTargetWeightSupported, normalizeFitnessGoal, normalizeMaternalStatus, type MaternalStatus } from './nutritionModel';
 import { normalizeCookingLevel, normalizeMealBudget, normalizeEquipments, type CookingLevel, type MealBudget } from './cookingPreferences';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -28,6 +28,7 @@ export type FitnessProfile = {
   equipments?: string[];
   cookingLevel?: CookingLevel;
   mealBudget?: MealBudget;
+  maternalStatus?: MaternalStatus;
 };
 
 export type FitnessProjection = {
@@ -51,7 +52,7 @@ export type FitnessProjection = {
 export const FITNESS_PROFILE_KEYS = [
   'fitnessGoal', 'sex', 'age', 'heightCm', 'currentWeightKg', 'targetChangeKg', 'targetWeightKg',
   'goalDurationWeeks', 'activityLevel', 'trainingDays', 'trainingDurationMinutes', 'nutritionWeightKg', 'dailyCalorieAdjustment', 'includeSnack', 'diet',
-  'avoidIngredients', 'cookingTime', 'favoriteCuisineStyle', 'equipments', 'cookingLevel', 'mealBudget',
+  'avoidIngredients', 'cookingTime', 'favoriteCuisineStyle', 'equipments', 'cookingLevel', 'mealBudget', 'maternalStatus',
 ] as const;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -96,6 +97,7 @@ export async function loadFitnessProfile(): Promise<FitnessProfile> {
     cookingTime: values.cookingTime || 'less_than_30_minutes',
     favoriteCuisineStyle: parseMulti(values.favoriteCuisineStyle),
     equipments: values.equipments === null ? undefined : parseMulti(values.equipments).filter((item) => item !== 'equipment_none'),
+    maternalStatus: normalizeMaternalStatus(values.maternalStatus, sex),
   };
   return profile;
 }
@@ -153,6 +155,7 @@ export function fitnessProfileToPlanningPreferences(profile: FitnessProfile) {
       nutritionWeightKg: profile.nutritionWeightKg,
       targetWeightKg: profile.targetWeightKg,
       dailyCalorieAdjustment: profile.dailyCalorieAdjustment,
+      maternalStatus: normalizeMaternalStatus(profile.maternalStatus, profile.sex),
     },
   };
 }

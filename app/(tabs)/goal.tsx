@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { contentColumn, useResponsive } from '../../hooks/useResponsive';
 import { NutritionExplanation } from '../../components/NutritionExplanation';
 import { WeightProgressCard } from '../../components/WeightProgressCard';
+import { MaternalStatusCard } from '../../components/MaternalStatusCard';
+import { isPregnant } from '../../services/nutritionModel';
 import { calculateFitnessProjection, FitnessProfile, loadFitnessProfile } from '../../services/fitnessProfile';
 import { decideWeightAdjustment, evaluateWeightTrend, loadWeightTracking, recordWeight, WeightLog, WeightReview } from '../../services/weightTracking';
 import analytics from '../../services/analytics';
@@ -82,7 +84,8 @@ export default function GoalScreen({ onBack }: { onBack?: () => void } = {}) {
     {heading}
     {error ? <View style={appStyles.card}><Text style={styles.error}>{t(error)}</Text><TouchableOpacity accessibilityRole="button" style={styles.logButton} onPress={() => void load()}><Text style={styles.logButtonText}>{t('weightTracking.retry')}</Text></TouchableOpacity></View> : <ActivityIndicator color={theme.yellow} />}
   </View>;
-  const hasTarget = ['gain_muscle', 'lose_weight'].includes(profile.goal);
+  // Pas de poids cible affiché pendant une grossesse : la prise de poids est attendue.
+  const hasTarget = ['gain_muscle', 'lose_weight'].includes(profile.goal) && !isPregnant(profile.maternalStatus);
   return <View style={appStyles.screen}><AppBackground />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ ...contentColumn(), paddingTop: insets.top + 8, paddingHorizontal: gutter, paddingBottom: theme.bottomSpace }}>
       {heading}
@@ -99,6 +102,7 @@ export default function GoalScreen({ onBack }: { onBack?: () => void } = {}) {
         <Text style={planningStyles.nutritionNote}>{t('nutritionEstimate.adjustable')}</Text>
         <NutritionExplanation profile={profile} />
       </EntranceView>
+      <MaternalStatusCard profile={profile} onChanged={async (next) => { await load(); setMessage(next); }} />
       {trend && <EntranceView entranceIndex={1} style={styles.weightCard}>
         <Text style={styles.sectionTitle}>{t('weightTracking.trendTitle')}</Text>
         {trend.recentAverage !== undefined && trend.previousAverage !== undefined && <View style={[styles.weightHeader, { marginVertical: 16 }]}>

@@ -18,7 +18,7 @@ const QUESTION_KEYS = new Set([
   'pending_promo_code', 'pending_promo_discount',
   'weeklyMealCount',
   'fitnessGoal', 'heightCm', 'currentWeightKg', 'targetChangeKg',
-  'goalDurationWeeks', 'activityLevel', 'trainingDays', 'trainingDurationMinutes', 'includeSnack',
+  'goalDurationWeeks', 'activityLevel', 'trainingDays', 'trainingDurationMinutes', 'includeSnack', 'maternalStatus', 'maternalPain',
   'nutritionWeightKg', 'dailyCalorieAdjustment', 'targetWeightKg', '@cookeat_weight_logs_v1', '@cookeat_weight_review_v1',
   // Les préférences sont initialisées par l'onboarding : sans leur remise à
   // zéro, un nouveau test DEV réutilise silencieusement le précédent profil.

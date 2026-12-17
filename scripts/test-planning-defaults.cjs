@@ -42,6 +42,7 @@ const t = key => key;
 const jsx = (type, props, ...children) => ({ type, props: { ...props, children } });
 const nodes = node => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 const text = node => node == null ? '' : typeof node !== 'object' ? String(node) : Array.isArray(node) ? node.map(text).join('') : text(node.props?.children);
+let mockProfile = { goal: 'lose_weight' };
 function screen({ source = 'selected', demo = true, failure = false } = {}) {
   const slots = [], effects = [], routes = [], requests = []; let cursor = 0, tree;
   const react = { __esModule: true, createElement: jsx,
@@ -61,13 +62,14 @@ function screen({ source = 'selected', demo = true, failure = false } = {}) {
     '../../hooks/useResponsive': { contentColumn: () => ({}), useResponsive: () => ({ gutter: 20 }) },
     '../../hooks/usePlanningClock': { usePlanningClock: () => ({ weekStart: '2026-10-21' }) },
     '../../services/nutritionModel': nutrition,
+    '../../services/planningGoal': load('services/planningGoal.ts'),
     '../../services/cookingPreferences': load('services/cookingPreferences.ts'),
     '../../services/weeklyPlanning': weekly,
     '../../services/planningConfiguration': configuration,
     '../../services/planningRegeneration': regeneration,
     '../../services/pantryDefaults': pantry,
     '../../services/presentationMode': { isPresentationModeEnabled: async () => demo },
-    '../../services/fitnessProfile': { loadFitnessProfile: async () => ({ goal: 'lose_weight' }) },
+    '../../services/fitnessProfile': { loadFitnessProfile: async () => ({ ...mockProfile }) },
     '../../services/ingredientCategories': { ingredientCategories: () => [] },
     '../../services/haptics': { feedback: { selection() {}, confirm() {}, error() {} } },
     '../../services/analytics': { __esModule: true, default: { track: async () => {} } },
@@ -155,5 +157,17 @@ function screen({ source = 'selected', demo = true, failure = false } = {}) {
   const failed = screen({ failure: true }); failed.render(); await tick(); failed.render();
   assert(nodes(failed.tree).some(node => text(node) === 'planning.errors.load'), 'a missing selected plan is reported instead of silently using unrelated preferences');
   assert.equal(failed.routes.length, 0);
+  // Grossesse : seuls « Maintenir » et « Équilibré » sont proposés, l'objectif du profil devient « Équilibré ».
+  mockProfile = { goal: 'lose_weight', sex: 'female', maternalStatus: 'pregnant_early' };
+  const expecting = screen({ source: '', demo: false }); expecting.render(); await tick(); expecting.render();
+  const goalLabels = nodes(expecting.tree).map(node => node.props?.accessibilityLabel).filter(label => String(label).startsWith('fitnessOnboarding.options.goal.'));
+  assert.deepEqual(goalLabels, ['fitnessOnboarding.options.goal.maintain', 'fitnessOnboarding.options.goal.balanced']);
+  assert.equal(nodes(expecting.tree).find(node => node.props?.accessibilityLabel === 'fitnessOnboarding.options.goal.balanced').props.accessibilityState.checked, true);
+  assert(!text(expecting.tree).includes('maternal.card.pregnancyGoal'), 'aucune phrase sous les objectifs');
+  mockProfile = { goal: 'lose_weight', sex: 'female', maternalStatus: 'breastfeeding' };
+  const nursing = screen({ source: '', demo: false }); nursing.render(); await tick(); nursing.render();
+  assert.equal(nodes(nursing.tree).filter(node => String(node.props?.accessibilityLabel).startsWith('fitnessOnboarding.options.goal.')).length, 4, 'allaitement : les quatre objectifs restent');
+  assert(!text(nursing.tree).includes('maternal.card.pregnancyGoal'));
+  mockProfile = { goal: 'lose_weight' };
   console.log('Planning defaults passed: selected-plan prefill through generation, pantry persistence before generation, removals, legacy data, ordered writes and storage failures.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

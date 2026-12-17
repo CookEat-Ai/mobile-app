@@ -19,6 +19,7 @@ export function NutritionExplanation({ profile }: { profile: FitnessProfile }) {
       <Text style={styles.body}>{t('nutritionEstimate.method', { weight: profile.nutritionWeightKg ?? profile.currentWeightKg, calories: projection.estimatedMaintenanceCalories })}</Text>
       {profile.trainingDays > 0 && <Text style={styles.body}>{t('nutritionEstimate.trainingAssumption', { days: profile.trainingDays, minutes: profile.trainingDurationMinutes ?? 45 })}</Text>}
       {profile.sex === 'unspecified' && <Text style={styles.body}>{t('nutritionEstimate.unspecifiedSex')}</Text>}
+      {!!profile.maternalStatus && profile.maternalStatus !== 'none' && <Text style={styles.body}>{t(`maternal.explanation.${profile.maternalStatus}`)}</Text>}
       <Text style={styles.body}>{t('nutritionEstimate.adjustment')}</Text>
       <TouchableOpacity accessibilityRole="link" style={styles.button} onPress={() => { void Linking.openURL('https://www.niddk.nih.gov/bwp').catch(() => {}); }}>
         <Text style={styles.link}>{t('nutritionEstimate.source')}</Text>

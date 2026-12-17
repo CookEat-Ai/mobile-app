@@ -87,6 +87,9 @@
         "diet": "Alimentação",
         "cuisines": "Cozinhas escolhidas",
         "avoid": "Alimentos a evitar"
+      },
+      "maternal": {
+        "proof": "São referências gerais. Seu médico ou sua obstetriz conhece melhor a sua situação."
       }
     },
     "goal": {
@@ -275,7 +278,7 @@
         "false": "Não, três refeições bastam"
       },
       "cookingTime": {
-        "less_than_30_minutes": "Menos de 30 minutos",
+        "less_than_30_minutes": "20 min no máx.",
         "between_30_minutes_and_1_hour": "Menos de 60 minutos",
         "more_than_1_hour": "Mais de uma hora"
       },
@@ -733,7 +736,7 @@
       "durationHelp": "Limite a duração sugerida para cada refeição.",
       "duration": {
         "all": "Tanto faz",
-        "fast": "Menos de 30 min",
+        "fast": "20 min no máx.",
         "medium": "Menos de 60 min"
       },
       "nextPlanNotice": "Estas configurações serão usadas no próximo planejamento.",
@@ -2154,7 +2157,10 @@
       "extracting_transcript": "Lendo as legendas…",
       "downloading_audio": "Ouvindo o vídeo…",
       "transcribing": "Transcrevendo as explicações…",
-      "creating_recipe": ["Criando a receita...", "Adaptando ao seu objetivo..."],
+      "creating_recipe": [
+        "Criando a receita...",
+        "Adaptando ao seu objetivo..."
+      ],
       "saving": "Adaptando ao seu objetivo...",
       "done": "Receita pronta!"
     },
@@ -2316,7 +2322,8 @@
       "steady": "A tendência não pede mudanças agora. Mantenha suas referências atuais.",
       "adjust": "A tendência indica que um pequeno ajuste pode ajudar.",
       "limit": "Chegamos ao limite dos ajustes simples. Revise sua atividade e alimentação com um profissional antes de continuar.",
-      "reached": "Seu peso médio atingiu a meta. Avalie os próximos passos antes de mudar sua ingestão."
+      "reached": "Seu peso médio atingiu a meta. Avalie os próximos passos antes de mudar sua ingestão.",
+      "pregnancy": "Ganhar peso é normal na gravidez, por isso não sugerimos mudar suas calorias com base no seu peso. Siga as orientações do seu médico ou da sua obstetriz."
     },
     "proposalHint": "Se você seguiu as referências atuais nas últimas semanas, pode experimentar esta mudança. Os planos já criados continuam iguais.",
     "confirmTitle": "Ajustar minha ingestão?",
@@ -2736,5 +2743,67 @@
     "enableNotifications": "As notificações estão desativadas. Toque aqui para ativá-las.",
     "loadError": "Não foi possível carregar seus lembretes. Tente novamente.",
     "saveError": "Não foi possível salvar seus horários. Tente novamente."
+  },
+  "maternal": {
+    "question": {
+      "title": "Você está grávida ou amamentando?",
+      "subtitle": "Suas necessidades mudam nessas fases. Usamos sua resposta só para ajustar suas metas."
+    },
+    "options": {
+      "none": "Não",
+      "pregnant_early": "Grávida, 1º trimestre",
+      "pregnant_late": "Grávida, 2º ou 3º trimestre",
+      "breastfeeding": "Estou amamentando",
+      "postpartum": "Tive um bebê há pouco tempo e não amamento"
+    },
+    "reflection": {
+      "pregnant_early": {
+        "title": "Sem meta de perda de peso na gravidez",
+        "subtitle": "Planejamos refeições equilibradas que cobrem suas necessidades habituais. No 1º trimestre, você ainda não precisa de calorias extras."
+      },
+      "pregnant_late": {
+        "title": "Sem meta de perda de peso na gravidez",
+        "subtitle": "Planejamos refeições equilibradas e somamos cerca de 340 kcal por dia, a referência habitual no 2º e 3º trimestres."
+      },
+      "breastfeeding": {
+        "title": "Suas metas levam em conta a amamentação",
+        "subtitle": "Somamos cerca de 330 kcal por dia para o leite, nunca ficamos abaixo de 1.800 kcal e qualquer perda de peso é gradual."
+      },
+      "postpartum": {
+        "title": "Metas leves depois do bebê",
+        "subtitle": "Se você quiser perder peso, mantemos um ritmo gradual: no máximo 300 kcal por dia abaixo das suas necessidades."
+      }
+    },
+    "explanation": {
+      "pregnant_early": "Gravidez, 1º trimestre: nenhum ajuste para perder ou ganhar peso, e pelo menos 1.800 kcal por dia.",
+      "pregnant_late": "Gravidez, 2º ou 3º trimestre: cerca de 340 kcal a mais por dia, nenhum ajuste para perder ou ganhar peso, e pelo menos 1.800 kcal por dia.",
+      "breastfeeding": "Amamentação: cerca de 330 kcal a mais por dia para o leite, pelo menos 1.800 kcal por dia e um déficit de no máximo 300 kcal.",
+      "postpartum": "Depois de um parto: o déficit fica em no máximo 300 kcal por dia."
+    },
+    "card": {
+      "title": "Gravidez e amamentação",
+      "change": "Alterar",
+      "modalTitle": "Sua situação agora",
+      "updated": "Metas atualizadas para seus próximos planejamentos.",
+      "pregnancyGoal": "Durante a gravidez, sua meta passa a ser refeições equilibradas."
+    },
+    "pain": {
+      "title": "O que está mais difícil para você agora?",
+      "subtitle": "Escolha o que mais pesa para você.",
+      "options": {
+        "no_time": "Sem tempo para cozinhar",
+        "skipped_meals": "Pulo refeições ou como correndo",
+        "hungry": "Sinto fome o tempo todo",
+        "energy": "Estou sem energia",
+        "digestion": "Minha digestão não é mais a mesma"
+      },
+      "answers": {
+        "no_time": "Pouco tempo: escolha “20 min no máx.” logo mais e seu planejamento só terá receitas prontas em até 20 minutos.",
+        "skipped_meals": "Seu planejamento prevê 4 refeições por dia, lanche incluído: suas refeições já estão decididas.",
+        "hungry": "Todo dia inclui um lanche da tarde e refeições calculadas para cobrir suas necessidades.",
+        "energy": "Refeições regulares e equilibradas ao longo do dia, lanche incluído. Se o cansaço continuar, fale com seu médico ou sua obstetriz.",
+        "digestion": "Refeições caseiras e variadas. Se sua digestão incomoda, fale com seu médico ou sua obstetriz."
+      }
+    }
   }
 }

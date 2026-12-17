@@ -23,6 +23,7 @@ import { contentColumn, useResponsive } from '../../hooks/useResponsive';
 import { apiService, type CatalogCuisine } from '../../services/api';
 import { loadFitnessProfile, type FitnessGoal } from '../../services/fitnessProfile';
 import { FITNESS_GOALS } from '../../services/nutritionModel';
+import { allowedPlanningGoal, planningGoalsFor } from '../../services/planningGoal';
 import { isPresentationModeEnabled } from '../../services/presentationMode';
 import { ingredientCategories } from '../../services/ingredientCategories';
 import { loadSavedPantryIngredientNames, savePantryIngredientNames } from '../../services/pantryDefaults';
@@ -54,6 +55,7 @@ export default function ConfigurePlanningScreen() {
   const [pantryStage, setPantryStage] = useState<'review' | 'shopping'>('review');
   const [useIngredients, setUseIngredients] = useState(false);
   const [goal, setGoal] = useState<FitnessGoal | null>(null);
+  const [goalChoices, setGoalChoices] = useState<FitnessGoal[]>([...FITNESS_GOALS]);
   const [presentation, setPresentation] = useState(false);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -105,7 +107,10 @@ export default function ConfigurePlanningScreen() {
       const pantryIngredients = plan ? draft.pantryIngredients || [] : storedPantry ?? settings.pantryIngredients ?? [];
       setPantry({ pantryIngredients, pantryMode: draft.pantryMode || 'priority' });
       setUseIngredients(pantryIngredients.length > 0); setPresentation(demo);
-      setGoal(plan ? planningGoalFromPlan(plan, profile.goal) : demo ? null : profile.goal); setStep('goal');
+      // Pendant une grossesse, seuls les objectifs sans déficit ni surplus sont proposés.
+      const initialGoal = plan ? planningGoalFromPlan(plan, profile.goal) : demo ? null : profile.goal;
+      setGoalChoices(planningGoalsFor(profile));
+      setGoal(initialGoal === null ? null : allowedPlanningGoal(profile, initialGoal)); setStep('goal');
     }).catch(() => { if (active) setError(t('planning.errors.load')); })
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
@@ -181,7 +186,7 @@ export default function ConfigurePlanningScreen() {
       {(step !== 'ingredients' || !pantry.pantryIngredients.length) && <View style={styles.heading}><Text accessible={false} style={styles.headingEmoji}>{STEP_EMOJI[step]}</Text><Text accessibilityRole="header" style={[appStyles.title, styles.headingTitle]}>{t(`planningFlow.${step}Title`)}</Text></View>}
       {!!error && <Text accessibilityRole="alert" style={appStyles.error}>{error}</Text>}
       {!ready ? <ActivityIndicator style={{ marginTop: 40 }} color={theme.yellow} /> : <>
-        {step === 'goal' && <View style={styles.goals}>{FITNESS_GOALS.map(item => <TouchableOpacity key={item} accessibilityRole="radio" accessibilityLabel={t(`fitnessOnboarding.options.goal.${item}`)} accessibilityState={{ checked: goal === item }}
+        {step === 'goal' && <View style={styles.goals}>{goalChoices.map(item => <TouchableOpacity key={item} accessibilityRole="radio" accessibilityLabel={t(`fitnessOnboarding.options.goal.${item}`)} accessibilityState={{ checked: goal === item }}
           style={[styles.goalCard, goal === item && styles.choiceActive]} onPress={() => chooseAndAdvance(() => setGoal(item))}>
           <Text accessible={false} style={styles.goalEmoji}>{GOAL_EMOJI[item]}</Text><Text style={styles.goalName}>{t(`fitnessOnboarding.options.goal.${item}`)}</Text>
           {goal === item && <View style={styles.cuisineCheck}><Ionicons name="checkmark-circle" size={22} color={theme.yellow} /></View>}

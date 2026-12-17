@@ -49,6 +49,20 @@ assert.equal(muscle.targetChangeKg, 0, 'no weight target is invented');
 assert.equal(muscle.dailyCalorieAdjustment, 0, 'old adjustments belong to the previous goal');
 assert.equal(muscle.currentWeightKg, 75);
 assert.equal(profile.goal, 'lose_weight', 'demo does not overwrite the stored body profile');
+// Grossesse : objectifs limités, et un objectif interdit devient « équilibré » sans toucher au profil.
+const { planningGoalsFor, allowedPlanningGoal } = load('services/planningGoal.ts', { './nutritionModel': nutrition });
+const pregnantProfile = { ...profile, sex: 'female', maternalStatus: 'pregnant_late' };
+assert.deepEqual([...planningGoalsFor(pregnantProfile)], ['maintain', 'balanced']);
+assert.deepEqual([...planningGoalsFor(profile)], [...nutrition.FITNESS_GOALS]);
+assert.deepEqual([...planningGoalsFor({ ...profile, maternalStatus: 'breastfeeding' })], [...nutrition.FITNESS_GOALS]);
+assert.equal(allowedPlanningGoal(pregnantProfile, 'gain_muscle'), 'balanced');
+assert.equal(allowedPlanningGoal(pregnantProfile, 'maintain'), 'maintain');
+for (const requested of ['lose_weight', 'gain_muscle', undefined, 'invalid']) {
+  const planned = profileForPlanningGoal(pregnantProfile, requested);
+  assert.equal(planned.goal, 'balanced', `grossesse : ${requested}`);
+  assert.equal(planned.maternalStatus, 'pregnant_late', 'le statut suit le planning');
+}
+assert.equal(pregnantProfile.maternalStatus, 'pregnant_late');
 assert(nutrition.calculateNutritionTargets(muscle).dailyProteinGrams > nutrition.calculateNutritionTargets(profileForPlanningGoal(profile, 'balanced')).dailyProteinGrams, 'goal reaches the nutrition model');
 const { createPantryScanHandoff, readPantryScanHandoff } = load('services/pantryScanHandoff.ts', { './planningPantry': pantry });
 const settings = { cookingLevel: 'medium', mealBudget: 'budget_small', equipments: ['standard-kitchen', 'oven'], servings: 2, cookingDays: [1, 3], includeSnack: true, mealsByDay: { 1: ['lunch'], 3: ['dinner'] }, duration: 'fast', diet: 'vegetarian', cuisineIds: ['italian'], excludedIngredients: ['peanuts'], pantryIngredients: ['Tomates', 'Tomate', ' Riz '], pantryMode: 'strict' };

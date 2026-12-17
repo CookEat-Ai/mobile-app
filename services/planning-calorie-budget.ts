@@ -1,6 +1,11 @@
 import { MealType, mealNutritionAllocation } from './meal-nutrition-allocation';
 
 export const MAX_PLANNING_CALORIE_DEVIATION = 0.05;
+/** Daily protein may fall 10 % short of the target; extra protein is accepted up to this share. */
+export const PROTEIN_TARGET_RANGE = { min: 0.9, max: 1.5 } as const;
+export function withinProteinTarget(actual: number, target: number): boolean {
+  return actual >= target * PROTEIN_TARGET_RANGE.min - 1e-6 && actual <= target * PROTEIN_TARGET_RANGE.max + 1e-6;
+}
 export type BudgetMeal = { dayIndex: number; mealType: MealType; calories: number; proteins?: number; portionScale?: number; calorieFit?: 'standard' | 'closest_available' };
 
 export function dailyPlannedCalorieTarget(dayIndex: number, meals: Pick<BudgetMeal, 'dayIndex' | 'mealType'>[], dailyCalories: number, preferences: Record<string, unknown>): number {

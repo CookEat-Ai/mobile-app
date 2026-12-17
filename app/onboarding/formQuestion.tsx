@@ -25,15 +25,20 @@ import analytics from '../../services/analytics';
 import apiService from '../../services/api';
 import { getUniqueDeviceId } from '../../services/deviceStorage';
 import { calculateFitnessProjection, FitnessGoal, FitnessProfile } from '../../services/fitnessProfile';
-import { FITNESS_GOALS, normalizeFitnessGoal } from '../../services/nutritionModel';
+import { FITNESS_GOALS, isPregnant, MATERNAL_STATUSES, normalizeFitnessGoal, normalizeMaternalStatus } from '../../services/nutritionModel';
 
 type AnswerValue = string | string[];
 type Answers = Record<string, AnswerValue>;
 type Option = { value: string; label: string; emoji: string; description?: string };
 type StepKind = 'single' | 'multi' | 'number' | 'interstitial' | 'socialProof' | 'ready';
-type Step = { id: string; title: string; subtitle?: string; kind: StepKind; options?: Option[]; unit?: string; min?: number; max?: number; optional?: boolean; hideProgress?: boolean };
+type Step = { id: string; title: string; subtitle?: string; kind: StepKind; options?: Option[]; unit?: string; min?: number; max?: number; optional?: boolean; hideProgress?: boolean; detail?: string };
 
+// Difficulté du moment, demandée seulement pendant une grossesse ou après une naissance.
+const MATERNAL_PAINS = ['no_time', 'skipped_meals', 'hungry', 'energy', 'digestion'] as const;
 const requiresWeightTarget = (goal?: AnswerValue) => goal === 'lose_weight' || goal === 'gain_muscle';
+// Pas d'objectif de perte de poids ni de prise de muscle pendant une grossesse : on planifie des repas équilibrés.
+const effectiveGoal = (goal: AnswerValue | undefined, maternal: AnswerValue | undefined, sex: AnswerValue | undefined) =>
+  isPregnant(normalizeMaternalStatus(maternal, sex)) && requiresWeightTarget(goal) ? 'balanced' : normalizeFitnessGoal(goal);
 
 // L'identifiant reprend le champ déjà accepté par l'API (`howDidHeKnowCookEatAI`).
 // Les valeurs restent courtes et stables : le suivi UGC les lit telles quelles dans PostHog.
@@ -74,14 +79,23 @@ export default function FitnessOnboardingScreen() {
     ? 'fitnessOnboarding.change.loseTitle'
     : 'fitnessOnboarding.change.muscleTitle';
 
+  const maternalStatus = normalizeMaternalStatus(answers.maternalStatus, answers.sex);
   const steps = useMemo<Step[]>(() => [
     { id: 'fitnessGoal', kind: 'single', title: t('fitnessOnboarding.goal.title'), subtitle: t('fitnessOnboarding.goal.subtitle'), options: FITNESS_GOALS.map(goal => option('goal', goal, { lose_weight: '📉', gain_muscle: '💪', maintain: '⚖️', balanced: '🥗' }[goal])) },
     { id: 'goalReflection', kind: 'interstitial', hideProgress: true, title: t(`fitnessOnboarding.reflection.${String(answers.fitnessGoal || 'balanced')}.title`), subtitle: t(`fitnessOnboarding.reflection.${String(answers.fitnessGoal || 'balanced')}.subtitle`) },
     { id: 'sex', kind: 'single', title: t('fitnessOnboarding.sex.title'), subtitle: t('fitnessOnboarding.sex.subtitle'), options: [option('sex', 'female', '👩'), option('sex', 'male', '👨'), option('sex', 'unspecified', '✨')] },
+    ...(answers.sex && answers.sex !== 'male' ? [{ id: 'maternalStatus', kind: 'single' as const, title: t('maternal.question.title'), subtitle: t('maternal.question.subtitle'),
+      options: MATERNAL_STATUSES.map(status => ({ value: status, emoji: { none: '🙂', pregnant_early: '🤰', pregnant_late: '🤰', breastfeeding: '🍼', postpartum: '👶' }[status], label: t(`maternal.options.${status}`) })) }] : []),
+    ...(maternalStatus !== 'none' ? [
+      { id: 'maternalPain', kind: 'single' as const, title: t('maternal.pain.title'), subtitle: t('maternal.pain.subtitle'),
+        options: MATERNAL_PAINS.map(pain => ({ value: pain, emoji: { no_time: '⏱️', skipped_meals: '🍽️', hungry: '🍪', energy: '🔋', digestion: '🌿' }[pain], label: t(`maternal.pain.options.${pain}`) })) },
+      { id: 'maternalReflection', kind: 'interstitial' as const, hideProgress: true, title: t(`maternal.reflection.${maternalStatus}.title`), subtitle: t(`maternal.reflection.${maternalStatus}.subtitle`),
+        detail: MATERNAL_PAINS.includes(answers.maternalPain as typeof MATERNAL_PAINS[number]) ? t(`maternal.pain.answers.${answers.maternalPain}`) : undefined },
+    ] : []),
     { id: 'age', kind: 'number', title: t('fitnessOnboarding.age.title'), subtitle: t('fitnessOnboarding.age.subtitle'), unit: t('fitnessOnboarding.units.years'), min: 18, max: 80 },
     { id: 'heightCm', kind: 'number', title: t('fitnessOnboarding.height.title'), subtitle: t('fitnessOnboarding.height.subtitle'), unit: 'cm', min: 130, max: 230 },
     { id: 'currentWeightKg', kind: 'number', title: t('fitnessOnboarding.weight.title'), subtitle: t('fitnessOnboarding.weight.subtitle'), unit: 'kg', min: 35, max: 300 },
-    ...(requiresWeightTarget(answers.fitnessGoal) ? [
+    ...(requiresWeightTarget(answers.fitnessGoal) && !isPregnant(maternalStatus) ? [
       { id: 'targetChangeKg', kind: 'number' as const, title: t(changeTitleKey), subtitle: t('fitnessOnboarding.change.subtitle'), unit: 'kg', min: 1, max: 100 },
     ] : []),
     { id: 'trainingDays', kind: 'single', title: t('fitnessOnboarding.training.title'), subtitle: t('fitnessOnboarding.training.subtitle'), options: Array.from({ length: 8 }, (_, day) => option('training', String(day), day === 0 ? '😌' : '🔥')) },
@@ -99,7 +113,7 @@ export default function FitnessOnboardingScreen() {
     ...(sourceAlreadyAnswered ? [] : [{ id: SOURCE_STEP_ID, kind: 'single' as const, title: t('fitnessOnboarding.source.title'), subtitle: t('fitnessOnboarding.source.subtitle'), options: ACQUISITION_SOURCES.map(value => ({ value, emoji: { tiktok: '🎵', instagram: '📸', store_search: '🔎', friend: '🫶', other: '💬' }[value], label: t(`fitnessOnboarding.options.source.${value}`, { store: Platform.OS === 'ios' ? 'App Store' : 'Play Store' }) })) }]),
     { id: 'socialProof', kind: 'socialProof', hideProgress: true, title: t('onboarding.socialProof.title') },
     { id: 'ready', kind: 'ready', hideProgress: true, title: t('fitnessOnboarding.ready.title'), subtitle: t('fitnessOnboarding.ready.subtitle') },
-  ], [answers.fitnessGoal, answers.trainingDays, changeTitleKey, option, sourceAlreadyAnswered, t]);
+  ], [answers.fitnessGoal, answers.maternalPain, answers.sex, answers.trainingDays, changeTitleKey, maternalStatus, option, sourceAlreadyAnswered, t]);
 
   const step = steps[index] || steps[steps.length - 1];
   const value = answers[step.id];
@@ -111,12 +125,12 @@ export default function FitnessOnboardingScreen() {
   }, [step.id, stepIndex]);
   const profile = useMemo<FitnessProfile>(() => {
     const base: FitnessProfile = {
-      goal: normalizeFitnessGoal(answers.fitnessGoal),
+      goal: effectiveGoal(answers.fitnessGoal, answers.maternalStatus, answers.sex),
       sex: String(answers.sex || 'unspecified') as FitnessProfile['sex'],
       age: Number(answers.age) || 30,
       heightCm: Number(answers.heightCm) || 170,
       currentWeightKg: Number(answers.currentWeightKg) || 70,
-      targetChangeKg: Number(answers.targetChangeKg) || 0,
+      targetChangeKg: isPregnant(normalizeMaternalStatus(answers.maternalStatus, answers.sex)) ? 0 : Number(answers.targetChangeKg) || 0,
       durationWeeks: 0,
       activityLevel: String(answers.activityLevel || 'light') as FitnessProfile['activityLevel'],
       trainingDays: Number(answers.trainingDays) || 0,
@@ -129,6 +143,7 @@ export default function FitnessOnboardingScreen() {
       cookingTime: String(answers.cookingTime || 'less_than_30_minutes'),
       favoriteCuisineStyle: Array.isArray(answers.favoriteCuisineStyle) ? answers.favoriteCuisineStyle : [],
       equipments: Array.isArray(answers.equipments) ? answers.equipments.filter((item) => item !== 'equipment_none') : [],
+      maternalStatus: normalizeMaternalStatus(answers.maternalStatus, answers.sex),
     };
     return base;
   }, [answers]);
@@ -158,6 +173,9 @@ export default function FitnessOnboardingScreen() {
     Object.entries(answers).forEach(([key, item]) => { serialized[key] = Array.isArray(item) ? JSON.stringify(item) : String(item); });
     serialized.entryFeature = 'generate';
     serialized.fitnessGoal = profile.goal;
+    serialized.maternalStatus = profile.maternalStatus ?? 'none';
+    if (serialized.maternalStatus === 'none') delete serialized.maternalPain;
+    serialized.targetChangeKg = String(profile.targetChangeKg);
     serialized.trainingDurationMinutes = String(profile.trainingDurationMinutes ?? 45);
     serialized.nutritionWeightKg = String(profile.currentWeightKg);
     serialized.dailyCalorieAdjustment = '0';
@@ -257,7 +275,7 @@ export default function FitnessOnboardingScreen() {
       <OnboardingScrollView stepKey={step.id} contentContainerStyle={[styles.scrollContent, { paddingHorizontal: Math.max(24, gutter), paddingTop: step.hideProgress ? insets.top + 18 : 0, paddingBottom: showContinue ? 140 + insets.bottom : 30 + insets.bottom }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEnabled>
         <Image source={require('../../assets/images/mascot.png')} contentFit="contain" transition={0} style={[styles.progressMascot, step.hideProgress && { display: 'none' }]} />
         <Animated.View style={[styles.content, { opacity: contentOpacity }]}>
-          {step.kind === 'interstitial' && <Interstitial id={step.id} title={step.title} subtitle={step.subtitle} projection={projection} profile={profile} t={t} />}
+          {step.kind === 'interstitial' && <Interstitial id={step.id} title={step.title} subtitle={step.subtitle} detail={step.detail} projection={projection} profile={profile} t={t} />}
           {step.kind === 'socialProof' && <SocialProofContent t={t} goal={profile.goal} exit={socialProofExit} windowWidth={windowWidth} />}
           {step.kind === 'ready' && <ReadyContent title={step.title} subtitle={step.subtitle} t={t} windowWidth={windowWidth} />}
           {(step.kind === 'single' || step.kind === 'multi' || step.kind === 'number') && (
@@ -298,7 +316,7 @@ export default function FitnessOnboardingScreen() {
   );
 }
 
-function Interstitial({ id, title, subtitle, projection, profile, t }: { id: string; title: string; subtitle?: string; projection: ReturnType<typeof calculateFitnessProjection>; profile: FitnessProfile; t: (key: string, options?: Record<string, unknown>) => string }) {
+function Interstitial({ id, title, subtitle, detail, projection, profile, t }: { id: string; title: string; subtitle?: string; detail?: string; projection: ReturnType<typeof calculateFitnessProjection>; profile: FitnessProfile; t: (key: string, options?: Record<string, unknown>) => string }) {
   const isProfile = id === 'profileReflection';
   const isMeals = id === 'mealReflection';
   const facts = isProfile ? [
@@ -311,18 +329,19 @@ function Interstitial({ id, title, subtitle, projection, profile, t }: { id: str
     ...(profile.avoidIngredients.length ? [{ label: t('fitnessOnboarding.interstitials.meals.avoid'), value: profile.avoidIngredients.map(item => t(`fitnessOnboarding.options.avoid.${item}`)).join(', ') }] : []),
     ...(profile.favoriteCuisineStyle.length ? [{ label: t('fitnessOnboarding.interstitials.meals.cuisines'), value: profile.favoriteCuisineStyle.map(item => t(`fitnessOnboarding.options.cuisine.${item}`)).join(', ') }] : []),
   ] : [];
-  const icon = isProfile ? 'calculator-outline' : isMeals ? 'restaurant-outline' : ({ gain_muscle: 'barbell-outline', lose_weight: 'trending-down-outline', maintain: 'scale-outline', balanced: 'leaf-outline' } as const)[profile.goal];
+  const icon = id === 'maternalReflection' ? 'heart-outline' : isProfile ? 'calculator-outline' : isMeals ? 'restaurant-outline' : ({ gain_muscle: 'barbell-outline', lose_weight: 'trending-down-outline', maintain: 'scale-outline', balanced: 'leaf-outline' } as const)[profile.goal];
   return <View style={styles.interstitialContainer}>
     <OnboardingIconCard name={icon} style={styles.interstitialIcon} />
     <Text style={styles.interstitialTitle}>{title}</Text>
     {!!subtitle && <Text style={styles.interstitialSubtitle}>{subtitle}</Text>}
+    {!!detail && <EntranceView entranceIndex={0} style={styles.answerContext}><Text style={styles.answerContextText}>{detail}</Text></EntranceView>}
     {isProfile && <EntranceView entranceIndex={0} style={styles.answerContext}>
       <Text style={styles.answerContextText}>{t('fitnessOnboarding.interstitials.profile.activity', { activity: t(`fitnessOnboarding.options.activity.${profile.activityLevel}`) })}</Text>
       <Text style={styles.answerContextText}>{t(profile.trainingDays > 0 ? 'fitnessOnboarding.interstitials.profile.training' : 'fitnessOnboarding.interstitials.profile.noTraining', { days: profile.trainingDays, minutes: profile.trainingDurationMinutes ?? 45 })}</Text>
     </EntranceView>}
     {facts.length > 0 && <View style={styles.factRow}>{facts.map((fact) => <EntranceView entranceIndex={1} key={`${id}-${fact.label}`} style={styles.factCard}><Ionicons name={fact.icon} size={21} color={Colors.light.button} /><Text style={styles.factValue}>{fact.value}</Text><Text style={styles.factLabel}>{fact.label}</Text></EntranceView>)}</View>}
     {preferences.length > 0 && <EntranceView entranceIndex={2} style={styles.preferenceSummary}>{preferences.map(item => <View key={item.label} style={styles.preferenceRow}><Text style={styles.preferenceLabel}>{item.label}</Text><Text style={styles.preferenceValue}>{item.value}</Text></View>)}</EntranceView>}
-    <View style={styles.reassurance}><Ionicons name="information-circle-outline" size={20} color={Colors.light.button} /><Text style={styles.reassuranceText}>{t(`fitnessOnboarding.interstitials.${id === 'goalReflection' ? 'goal' : isProfile ? 'profile' : 'meals'}.proof`)}</Text></View>
+    <View style={styles.reassurance}><Ionicons name="information-circle-outline" size={20} color={Colors.light.button} /><Text style={styles.reassuranceText}>{t(`fitnessOnboarding.interstitials.${id === 'goalReflection' ? 'goal' : id === 'maternalReflection' ? 'maternal' : isProfile ? 'profile' : 'meals'}.proof`)}</Text></View>
     {isProfile && <NutritionExplanation profile={profile} />}
   </View>;
 }

@@ -6,6 +6,14 @@ export function normalizeFitnessGoal(value: unknown): typeof FITNESS_GOALS[numbe
 }
 export type BiologicalSex = 'male' | 'female' | 'unspecified';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+/** Grossesse et allaitement : changent les besoins et interdisent un déficit classique. */
+export const MATERNAL_STATUSES = ['none', 'pregnant_early', 'pregnant_late', 'breastfeeding', 'postpartum'] as const;
+export type MaternalStatus = typeof MATERNAL_STATUSES[number];
+export function normalizeMaternalStatus(value: unknown, sex?: unknown): MaternalStatus {
+  if (sex === 'male') return 'none';
+  return MATERNAL_STATUSES.includes(value as MaternalStatus) ? value as MaternalStatus : 'none';
+}
+export const isPregnant = (status: unknown) => status === 'pregnant_early' || status === 'pregnant_late';
 export const NUTRITION_MODEL_VERSION = 'nutrition-v4';
 
 export type NutritionProfileInput = {
@@ -22,6 +30,7 @@ export type NutritionProfileInput = {
   nutritionWeightKg?: number;
   targetWeightKg?: number;
   dailyCalorieAdjustment?: number;
+  maternalStatus?: MaternalStatus;
 };
 
 export type NutritionTargets = {
@@ -78,6 +87,7 @@ export function sanitizeNutritionProfile(value: unknown): NutritionProfileInput 
     targetWeightKg: Number.isFinite(Number(input.targetWeightKg)) && input.targetWeightKg != null && input.targetWeightKg !== ''
       ? clamp(Number(input.targetWeightKg), 35, 400) : undefined,
     dailyCalorieAdjustment: clamp(finite(input.dailyCalorieAdjustment, 0), -300, 300),
+    maternalStatus: normalizeMaternalStatus(input.maternalStatus, sex),
   };
 }
 
@@ -114,16 +124,33 @@ export function calculateNutritionTargets(raw: unknown): NutritionTargets {
   // Anchor nutrition to the last accepted weight, never to one new weigh-in.
   const weight = profile.nutritionWeightKg ?? profile.currentWeightKg;
   const hasRemainingTarget = direction !== 0 && (targetWeightKg - weight) * direction > 0;
-  const maintenance = estimateMaintenanceCalories(profile);
+  const maternal = profile.maternalStatus ?? 'none';
+  const pregnant = isPregnant(maternal);
+  // Extra needs on top of pre-pregnancy needs. Lactation: +330 kcal/day over the
+  // first 6 months (500 kcal for milk minus 170 kcal from postpartum fat stores),
+  // Dietary Guidelines for Americans 2020-2025, health.gov/news/202108. Pregnancy:
+  // +340 kcal/day in the 2nd trimester (+450 in the 3rd; we keep the lower value
+  // for "2nd or 3rd trimester"), nothing extra in the 1st (National Academy of Medicine).
+  const maternalExtra = maternal === 'breastfeeding' ? 330 : maternal === 'pregnant_late' ? 340 : 0;
+  const maintenance = estimateMaintenanceCalories(profile) + maternalExtra;
   // Starting budgets, not a kcal/kg-to-deadline conversion. Use a conservative
   // 5% muscle-gain surplus without a fixed kcal floor. Training experience is
   // unknown; a blanket 15% surplus can unnecessarily increase fat gain.
   // Helms et al., 2023, doi:10.1186/s40798-023-00651-y (small trained sample;
   // this is a starting assumption, not a validated individual prescription).
-  const goalAdjustment = !hasRemainingTarget ? 0 : direction > 0
-    ? maintenance * 0.05 : -clamp(maintenance * 0.15, 250, 500);
-  const minimumCalories = profile.sex === 'male' ? 1500 : 1200;
-  const dailyCalories = clamp(Math.round((maintenance + goalAdjustment + (profile.dailyCalorieAdjustment || 0)) / 50) * 50, minimumCalories, 4500);
+  // No weight-loss deficit or muscle-gain surplus during pregnancy. After a birth,
+  // weight loss stays gradual (at most 300 kcal/day below needs): a sudden drop
+  // can reduce milk supply (Academy of Nutrition and Dietetics, eatright.org).
+  const maxDeficit = maternal === 'breastfeeding' || maternal === 'postpartum' ? 300 : 500;
+  const goalAdjustment = !hasRemainingTarget || pregnant ? 0 : direction > 0
+    ? maintenance * 0.05 : -clamp(maintenance * 0.15, 250, maxDeficit);
+  // Usual advice is not to go under 1,800 kcal/day while pregnant or breastfeeding.
+  const minimumCalories = pregnant || maternal === 'breastfeeding' ? 1800 : profile.sex === 'male' ? 1500 : 1200;
+  // Weight-trend adjustments are not used during pregnancy, and after a birth they
+  // never push the total deficit beyond the 300 kcal/day limit above.
+  const trendAdjustment = pregnant ? 0 : profile.dailyCalorieAdjustment || 0;
+  const totalAdjustment = maxDeficit === 300 ? Math.max(-300, goalAdjustment + trendAdjustment) : goalAdjustment + trendAdjustment;
+  const dailyCalories = clamp(Math.round((maintenance + totalAdjustment) / 50) * 50, minimumCalories, 4500);
   const proteinMultiplier = profile.goal === 'gain_muscle' || profile.goal === 'lose_weight' ? 1.6 : 1.3;
   const dailyProteinGrams = Math.round(clamp(weight * proteinMultiplier, 60, 240));
   const dailyFatGrams = Math.round(clamp((dailyCalories * 0.28) / 9, 45, 140));

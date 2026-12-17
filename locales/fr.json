@@ -87,6 +87,9 @@
         "diet": "Alimentation",
         "cuisines": "Cuisines choisies",
         "avoid": "Aliments à éviter"
+      },
+      "maternal": {
+        "proof": "Ce sont des repères généraux. Ton médecin ou ta sage-femme connaît mieux ta situation."
       }
     },
     "goal": {
@@ -275,7 +278,7 @@
         "false": "Non, trois repas me suffisent"
       },
       "cookingTime": {
-        "less_than_30_minutes": "Moins de 30 minutes",
+        "less_than_30_minutes": "20 min max",
         "between_30_minutes_and_1_hour": "Moins de 60 minutes",
         "more_than_1_hour": "Plus d'une heure"
       },
@@ -736,7 +739,7 @@
       "durationHelp": "Choisis le temps que tu veux consacrer à chaque repas.",
       "duration": {
         "all": "Peu importe",
-        "fast": "Moins de 30 min",
+        "fast": "20 min max",
         "medium": "Moins de 60 min"
       },
       "nextPlanNotice": "Ces réglages seront appliqués au prochain planning.",
@@ -2158,7 +2161,10 @@
       "extracting_transcript": "Lecture des sous-titres…",
       "downloading_audio": "Écoute de la vidéo…",
       "transcribing": "Transcription des explications…",
-      "creating_recipe": ["Création de la recette...", "Adaptation à ton objectif..."],
+      "creating_recipe": [
+        "Création de la recette...",
+        "Adaptation à ton objectif..."
+      ],
       "saving": "Adaptation à ton objectif...",
       "done": "Recette prête !"
     },
@@ -2320,7 +2326,8 @@
       "steady": "La tendance ne justifie pas de changement pour le moment. Garde tes repères actuels.",
       "adjust": "La tendance suggère qu’un petit ajustement peut être utile.",
       "limit": "Nous avons atteint la limite des ajustements simples. Vérifie ton activité et tes apports avec un professionnel avant d’aller plus loin.",
-      "reached": "Ton poids moyen a atteint ta cible. Fais le point sur la suite avant de modifier tes apports."
+      "reached": "Ton poids moyen a atteint ta cible. Fais le point sur la suite avant de modifier tes apports.",
+      "pregnancy": "Prendre du poids est normal pendant la grossesse : on ne propose donc pas de changer tes calories selon ton poids. Suis les conseils de ton médecin ou de ta sage-femme."
     },
     "proposalHint": "Si tu as suivi tes apports actuels ces dernières semaines, tu peux essayer ce changement. Tes plannings déjà créés restent identiques.",
     "confirmTitle": "Adapter mes apports ?",
@@ -2740,5 +2747,67 @@
     "enableNotifications": "Les notifications sont désactivées. Touche ici pour les activer.",
     "loadError": "Impossible de charger tes rappels. Réessaie.",
     "saveError": "Impossible d’enregistrer tes horaires. Réessaie."
+  },
+  "maternal": {
+    "question": {
+      "title": "Es-tu enceinte ou en train d’allaiter ?",
+      "subtitle": "Tes besoins changent pendant ces périodes. Ta réponse sert uniquement à ajuster tes objectifs."
+    },
+    "options": {
+      "none": "Non",
+      "pregnant_early": "Enceinte, 1er trimestre",
+      "pregnant_late": "Enceinte, 2e ou 3e trimestre",
+      "breastfeeding": "J’allaite",
+      "postpartum": "J’ai accouché récemment, sans allaiter"
+    },
+    "reflection": {
+      "pregnant_early": {
+        "title": "Pas d’objectif de perte de poids pendant la grossesse",
+        "subtitle": "On prévoit des repas équilibrés qui couvrent tes besoins habituels. Au 1er trimestre, tu n’as pas encore besoin de calories en plus."
+      },
+      "pregnant_late": {
+        "title": "Pas d’objectif de perte de poids pendant la grossesse",
+        "subtitle": "On prévoit des repas équilibrés et on ajoute environ 340 kcal par jour, la référence habituelle aux 2e et 3e trimestres."
+      },
+      "breastfeeding": {
+        "title": "Tes objectifs tiennent compte de l’allaitement",
+        "subtitle": "On ajoute environ 330 kcal par jour pour le lait, on ne descend jamais sous 1 800 kcal, et une éventuelle perte de poids reste progressive."
+      },
+      "postpartum": {
+        "title": "Des objectifs en douceur après ton bébé",
+        "subtitle": "Si tu veux perdre du poids, on garde un rythme progressif : au plus 300 kcal par jour sous tes besoins."
+      }
+    },
+    "explanation": {
+      "pregnant_early": "Grossesse, 1er trimestre : aucun ajustement pour perdre ou prendre du poids, et au moins 1 800 kcal par jour.",
+      "pregnant_late": "Grossesse, 2e ou 3e trimestre : environ 340 kcal ajoutées par jour, aucun ajustement pour perdre ou prendre du poids, et au moins 1 800 kcal par jour.",
+      "breastfeeding": "Allaitement : environ 330 kcal ajoutées par jour pour le lait, au moins 1 800 kcal par jour, et un déficit de 300 kcal au plus.",
+      "postpartum": "Après une naissance : un éventuel déficit reste de 300 kcal par jour au plus."
+    },
+    "card": {
+      "title": "Grossesse et allaitement",
+      "change": "Modifier",
+      "modalTitle": "Ta situation en ce moment",
+      "updated": "Objectifs mis à jour pour tes prochains plannings.",
+      "pregnancyGoal": "Pendant la grossesse, ton objectif passe à des repas équilibrés."
+    },
+    "pain": {
+      "title": "Qu’est-ce qui est le plus dur en ce moment ?",
+      "subtitle": "Choisis ce qui te pèse le plus.",
+      "options": {
+        "no_time": "Pas le temps de cuisiner",
+        "skipped_meals": "Je saute des repas ou je mange sur le pouce",
+        "hungry": "J’ai faim tout le temps",
+        "energy": "Je manque d’énergie",
+        "digestion": "Ma digestion n’est plus la même"
+      },
+      "answers": {
+        "no_time": "Peu de temps : choisis « 20 min max » un peu plus loin, ton planning ne gardera que des recettes prêtes en 20 minutes au plus.",
+        "skipped_meals": "Ton planning prévoit 4 repas par jour, collation comprise : tes repas sont déjà décidés.",
+        "hungry": "Chaque journée inclut une collation l’après-midi, et des repas calculés pour couvrir tes besoins.",
+        "energy": "Des repas réguliers et équilibrés toute la journée, collation comprise. Si la fatigue dure, parles-en à ton médecin ou à ta sage-femme.",
+        "digestion": "Des repas faits maison et variés. Si ta digestion te gêne, parles-en à ton médecin ou à ta sage-femme."
+      }
+    }
   }
 }

@@ -87,6 +87,9 @@
         "diet": "Ernährungsweise",
         "cuisines": "Gewählte Küchen",
         "avoid": "Lebensmittel meiden"
+      },
+      "maternal": {
+        "proof": "Das sind allgemeine Richtwerte. Deine Ärztin, dein Arzt oder deine Hebamme kennt deine Situation am besten."
       }
     },
     "goal": {
@@ -275,7 +278,7 @@
         "false": "Nein, drei Mahlzeiten reichen"
       },
       "cookingTime": {
-        "less_than_30_minutes": "Unter 30 Minuten",
+        "less_than_30_minutes": "Max. 20 Min.",
         "between_30_minutes_and_1_hour": "Unter 60 Minuten",
         "more_than_1_hour": "Mehr als eine Stunde"
       },
@@ -733,7 +736,7 @@
       "durationHelp": "Begrenze die vorgeschlagene Dauer jeder Mahlzeit.",
       "duration": {
         "all": "Egal",
-        "fast": "Unter 30 Min.",
+        "fast": "Max. 20 Min.",
         "medium": "Unter 60 Min."
       },
       "nextPlanNotice": "Diese Einstellungen gelten für deinen nächsten Plan.",
@@ -2154,7 +2157,10 @@
       "extracting_transcript": "Untertitel werden gelesen…",
       "downloading_audio": "Video wird angehört…",
       "transcribing": "Anleitung wird transkribiert…",
-      "creating_recipe": ["Rezept wird erstellt...", "Wird an dein Ziel angepasst..."],
+      "creating_recipe": [
+        "Rezept wird erstellt...",
+        "Wird an dein Ziel angepasst..."
+      ],
       "saving": "Wird an dein Ziel angepasst...",
       "done": "Rezept fertig!"
     },
@@ -2316,7 +2322,8 @@
       "steady": "Der Trend erfordert derzeit keine Änderung. Behalte deine Richtwerte bei.",
       "adjust": "Der Trend deutet darauf hin, dass eine kleine Anpassung helfen könnte.",
       "limit": "Die Grenze einfacher Anpassungen ist erreicht. Prüfe Aktivität und Ernährung mit einer Fachperson, bevor du weiter anpasst.",
-      "reached": "Dein Durchschnittsgewicht hat dein Ziel erreicht. Überlege die nächsten Schritte, bevor du deine Zufuhr änderst."
+      "reached": "Dein Durchschnittsgewicht hat dein Ziel erreicht. Überlege die nächsten Schritte, bevor du deine Zufuhr änderst.",
+      "pregnancy": "Eine Gewichtszunahme ist in der Schwangerschaft normal, deshalb schlagen wir keine Kalorienänderung anhand deines Gewichts vor. Folge dem Rat deiner Ärztin, deines Arztes oder deiner Hebamme."
     },
     "proposalHint": "Wenn du deine bisherigen Richtwerte in den letzten Wochen eingehalten hast, kannst du diese Änderung versuchen. Bestehende Speisepläne bleiben gleich.",
     "confirmTitle": "Meine Zufuhr anpassen?",
@@ -2736,5 +2743,67 @@
     "enableNotifications": "Mitteilungen sind deaktiviert. Tippe hier, um sie zu aktivieren.",
     "loadError": "Deine Erinnerungen konnten nicht geladen werden. Versuche es erneut.",
     "saveError": "Deine Zeiten konnten nicht gespeichert werden. Versuche es erneut."
+  },
+  "maternal": {
+    "question": {
+      "title": "Bist du schwanger oder stillst du?",
+      "subtitle": "In diesen Phasen ändert sich dein Bedarf. Wir nutzen deine Antwort nur, um deine Ziele anzupassen."
+    },
+    "options": {
+      "none": "Nein",
+      "pregnant_early": "Schwanger, 1. Trimester",
+      "pregnant_late": "Schwanger, 2. oder 3. Trimester",
+      "breastfeeding": "Ich stille",
+      "postpartum": "Ich habe vor Kurzem entbunden und stille nicht"
+    },
+    "reflection": {
+      "pregnant_early": {
+        "title": "Kein Abnehmziel in der Schwangerschaft",
+        "subtitle": "Wir planen ausgewogene Mahlzeiten, die deinen üblichen Bedarf decken. Im 1. Trimester brauchst du noch keine zusätzlichen Kalorien."
+      },
+      "pregnant_late": {
+        "title": "Kein Abnehmziel in der Schwangerschaft",
+        "subtitle": "Wir planen ausgewogene Mahlzeiten und rechnen etwa 340 kcal pro Tag dazu, den üblichen Richtwert im 2. und 3. Trimester."
+      },
+      "breastfeeding": {
+        "title": "Deine Ziele berücksichtigen das Stillen",
+        "subtitle": "Wir rechnen etwa 330 kcal pro Tag für die Milch dazu, gehen nie unter 1.800 kcal, und eine Gewichtsabnahme bleibt langsam."
+      },
+      "postpartum": {
+        "title": "Sanfte Ziele nach der Geburt",
+        "subtitle": "Wenn du abnehmen möchtest, bleibt das Tempo langsam: höchstens 300 kcal pro Tag unter deinem Bedarf."
+      }
+    },
+    "explanation": {
+      "pregnant_early": "Schwangerschaft, 1. Trimester: keine Anpassung zum Ab- oder Zunehmen und mindestens 1.800 kcal pro Tag.",
+      "pregnant_late": "Schwangerschaft, 2. oder 3. Trimester: etwa 340 kcal pro Tag mehr, keine Anpassung zum Ab- oder Zunehmen und mindestens 1.800 kcal pro Tag.",
+      "breastfeeding": "Stillzeit: etwa 330 kcal pro Tag mehr für die Milch, mindestens 1.800 kcal pro Tag und höchstens 300 kcal Defizit.",
+      "postpartum": "Nach einer Geburt: ein Defizit bleibt bei höchstens 300 kcal pro Tag."
+    },
+    "card": {
+      "title": "Schwangerschaft und Stillzeit",
+      "change": "Ändern",
+      "modalTitle": "Deine aktuelle Situation",
+      "updated": "Ziele für deine nächsten Wochenpläne aktualisiert.",
+      "pregnancyGoal": "In der Schwangerschaft wird dein Ziel zu ausgewogenen Mahlzeiten."
+    },
+    "pain": {
+      "title": "Was ist für dich gerade am schwierigsten?",
+      "subtitle": "Wähle, was dich am meisten belastet.",
+      "options": {
+        "no_time": "Keine Zeit zum Kochen",
+        "skipped_meals": "Ich lasse Mahlzeiten aus oder esse nebenbei",
+        "hungry": "Ich habe ständig Hunger",
+        "energy": "Mir fehlt Energie",
+        "digestion": "Meine Verdauung ist nicht mehr wie früher"
+      },
+      "answers": {
+        "no_time": "Wenig Zeit: Wähle gleich „max. 20 Min.“, dann enthält dein Plan nur Rezepte, die in höchstens 20 Minuten fertig sind.",
+        "skipped_meals": "Dein Plan sieht 4 Mahlzeiten pro Tag vor, Snack inklusive: Deine Mahlzeiten stehen schon fest.",
+        "hungry": "Jeder Tag enthält einen Nachmittagssnack und Mahlzeiten, die deinen Bedarf decken.",
+        "energy": "Regelmäßige, ausgewogene Mahlzeiten über den Tag, Snack inklusive. Wenn die Müdigkeit anhält, sprich mit deiner Ärztin, deinem Arzt oder deiner Hebamme.",
+        "digestion": "Abwechslungsreiche, selbst gekochte Mahlzeiten. Wenn dich deine Verdauung stört, sprich mit deiner Ärztin, deinem Arzt oder deiner Hebamme."
+      }
+    }
   }
 }

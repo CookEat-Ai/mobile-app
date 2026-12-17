@@ -1,13 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { calculateFitnessProjection, FitnessProfile, loadFitnessProfile } from './fitnessProfile';
-import { NUTRITION_MODEL_VERSION } from './nutritionModel';
+import { isPregnant, NUTRITION_MODEL_VERSION } from './nutritionModel';
 
 export const WEIGHT_LOGS_KEY = '@cookeat_weight_logs_v1';
 export const WEIGHT_REVIEW_KEY = '@cookeat_weight_review_v1';
 export type WeightLog = { date: string; weight: number };
 export type WeightReview = { context: string; since: string };
 export type WeightTrend = {
-  status: 'collecting' | 'variable' | 'steady' | 'adjust' | 'limit' | 'reached';
+  status: 'collecting' | 'variable' | 'steady' | 'adjust' | 'limit' | 'reached' | 'pregnancy';
   previousAverage?: number;
   recentAverage?: number;
   weeklyChange?: number;
@@ -39,10 +39,14 @@ export function weightReviewContext(profile: FitnessProfile): string {
   const target = calculateFitnessProjection(profile).targetWeightKg;
   return JSON.stringify([NUTRITION_MODEL_VERSION, profile.goal, profile.sex, profile.age, profile.heightCm,
     ['maintain', 'balanced'].includes(profile.goal) ? null : target, profile.activityLevel, profile.trainingDays,
-    profile.trainingDurationMinutes ?? 45, profile.nutritionWeightKg ?? profile.currentWeightKg, profile.dailyCalorieAdjustment ?? 0]);
+    profile.trainingDurationMinutes ?? 45, profile.nutritionWeightKg ?? profile.currentWeightKg, profile.dailyCalorieAdjustment ?? 0,
+    // Only when set: existing users keep their observation period after the update.
+    ...(profile.maternalStatus && profile.maternalStatus !== 'none' ? [profile.maternalStatus] : [])]);
 }
 
 export function evaluateWeightTrend(profile: FitnessProfile, rawLogs: WeightLog[], review: WeightReview, today = weightDateKey()): WeightTrend {
+  // Weight gain is expected during pregnancy: never suggest a calorie change from the scale.
+  if (isPregnant(profile.maternalStatus)) return { status: 'pregnancy' };
   if (review.context !== weightReviewContext(profile) || !validDate(review.since)) return { status: 'collecting' };
   const end = dayNumber(today);
   const logs = normalizeWeightLogs(rawLogs, today).filter(entry => entry.date >= review.since && dayNumber(entry.date) > end - 28);
