@@ -31,7 +31,8 @@
     "test:chat-interactions": "node scripts/test-chat-interactions.cjs",
     "test:visual-system": "node scripts/test-visual-system.cjs",
     "test:photo-reveal": "node scripts/test-motion-preferences.cjs && node scripts/test-meal-photo-stream.cjs && node scripts/test-photo-reveal.cjs && node scripts/test-tracking-capture.cjs && node scripts/test-photo-autosave.cjs",
-    "test:responsive-layout": "node scripts/test-responsive-layout.cjs"
+    "test:responsive-layout": "node scripts/test-responsive-layout.cjs",
+    "test:api-health": "node scripts/test-api-health.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

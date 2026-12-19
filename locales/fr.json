@@ -823,6 +823,7 @@
     "unknownError": "Erreur inconnue",
     "networkError": "Erreur réseau. Vérifie ta connexion internet.",
     "maintenanceMode": "Serveur indisponible (maintenance)",
+    "serverReconnecting": "Connexion au serveur en cours…",
     "save": "Enregistrer",
     "delete": "Supprimer",
     "edit": "Modifier",

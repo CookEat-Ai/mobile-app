@@ -9,8 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MESSAGE_HEIGHT = 30;
 const GAP = 6;
-/** Évite un flash du bandeau quand le WS se ferme au passage en arrière-plan puis se rouvre vite. */
-const API_UNAVAILABLE_BANNER_DELAY_MS = 2800;
+/** Le serveur n'est déclaré injoignable qu'après 3 tentatives ratées (services/apiHealth.ts) ; ce délai
+ * évite encore un flash si la connexion revient juste après. */
+const API_UNAVAILABLE_BANNER_DELAY_MS = 1500;
 
 export default function NetworkStatusBanner() {
   const insets = useSafeAreaInsets();
@@ -30,6 +31,8 @@ export default function NetworkStatusBanner() {
     const appSub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
         apiService.onAppForeground();
+      } else if (nextState === 'background') {
+        apiService.onAppBackground();
       }
     });
 
@@ -109,7 +112,7 @@ export default function NetworkStatusBanner() {
           <Text style={styles.text}>
             {!isConnected
               ? t('common.networkError', 'Pas de connexion internet')
-              : t('common.maintenanceMode', 'Serveur indisponible (maintenance)')}
+              : t('common.serverReconnecting', 'Connexion au serveur en cours…')}
           </Text>
         </View>
       </Animated.View>

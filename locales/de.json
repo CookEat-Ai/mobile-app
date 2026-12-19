@@ -820,6 +820,7 @@
     "unknownError": "Unbekannter Fehler",
     "networkError": "Netzwerkfehler. Bitte überprüfe deine Internetverbindung.",
     "maintenanceMode": "Server nicht verfügbar (Wartungsarbeiten)",
+    "serverReconnecting": "Verbindung zum Server wird hergestellt…",
     "save": "Speichern",
     "delete": "Löschen",
     "edit": "Bearbeiten",

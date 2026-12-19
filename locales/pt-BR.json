@@ -820,6 +820,7 @@
     "unknownError": "Erro desconhecido",
     "networkError": "Erro de rede. Verifique sua conexão com a internet.",
     "maintenanceMode": "Servidor indisponível (em manutenção)",
+    "serverReconnecting": "Reconectando ao servidor…",
     "save": "Salvar",
     "delete": "Excluir",
     "edit": "Editar",

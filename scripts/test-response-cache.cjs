@@ -5,6 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 
+const apiHealthModule = {};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../services/apiHealth.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports: apiHealthModule });
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => {
   let resolve;
@@ -33,6 +35,7 @@ function harness(storage = new Map([['userId', 'alice']]), base = 'https://examp
     'expo-file-system': { File: class {} },
     'expo/fetch': { fetch: (...args) => context.fetch(...args) },
     './mealPhotoStream': {},
+    './apiHealth': apiHealthModule,
     'react-native-sse': { __esModule: true, default: class {
       constructor() { this.listeners = {}; sources.push(this); }
       addEventListener(event, cb) { this.listeners[event] = cb; }

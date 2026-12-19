@@ -820,6 +820,7 @@
     "unknownError": "Unknown error",
     "networkError": "Network error. Please check your internet connection.",
     "maintenanceMode": "Server unavailable (maintenance)",
+    "serverReconnecting": "Reconnecting to the server…",
     "save": "Save",
     "delete": "Delete",
     "edit": "Edit",

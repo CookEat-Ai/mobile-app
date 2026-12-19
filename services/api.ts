@@ -8,6 +8,7 @@ import { createMealPhotoStream } from './mealPhotoStream';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EventSource from 'react-native-sse';
 import { API_BASE_URL, WS_URL } from '../config/api';
+import { ApiHealth, WS_OPEN_TIMEOUT_MS } from './apiHealth';
 import i18n, { resolveSupportedLanguage } from '../i18n';
 import { responseCache, responseCachePolicy, type ReadOptions } from './responseCache';
 import { personalMealPlan, writePersonalShoppingState } from './personalRecipe';
@@ -242,19 +243,20 @@ class ApiService {
   constructor() {
   }
 
+  // Disponibilité du serveur pour le bandeau : voir services/apiHealth.ts (2026-12-20).
+  private health = new ApiHealth(available => this.onHealthChange?.(available));
+  private backgrounded = false;
+
   // Initialiser le monitoring de l'API via WebSocket
   monitorApiHealth(callback: (isAvailable: boolean) => void) {
     this.onHealthChange = callback;
-    // Si on a déjà un WS ouvert, on prévient tout de suite
-    if (this.healthWs && this.healthWs.readyState === WebSocket.OPEN) {
-      callback(true);
-    } else {
-      this.connectHealthWs();
-    }
+    callback(this.health.available);
+    if (this.healthWs?.readyState !== WebSocket.OPEN) this.connectHealthWs();
   }
 
-  /** Au retour au premier plan : reconnecte tout de suite au lieu d'attendre le délai de retry. */
+  /** Au retour au premier plan : nouvelle connexion tout de suite, sans attendre le délai de retry. */
   onAppForeground() {
+    this.backgrounded = false;
     this.invalidateReadCache();
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
@@ -263,36 +265,43 @@ class ApiService {
     this.connectHealthWs();
   }
 
-  private connectHealthWs() {
-    if (this.healthWs?.readyState === WebSocket.OPEN) {
-      this.onHealthChange?.(true);
-      return;
+  /** En arrière-plan, le système coupe la connexion : on la ferme nous-mêmes, ce n'est pas une panne. */
+  onAppBackground() {
+    this.backgrounded = true;
+    this.health.paused();
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
     }
+    const socket = this.healthWs;
+    this.healthWs = null;
+    try { socket?.close(); } catch { /* ignore */ }
+  }
+
+  private connectHealthWs() {
+    if (this.healthWs?.readyState === WebSocket.OPEN) return;
     if (this.healthWs) {
-      try {
-        this.healthWs.close();
-      } catch {
-        /* ignore */
-      }
+      const old = this.healthWs;
       this.healthWs = null;
+      try { old.close(); } catch { /* ignore */ }
     }
 
     try {
       const socket = new WebSocket(WS_URL);
       this.healthWs = socket;
 
-      // Sécurité : Si après 5s on n'est toujours pas OPEN, on considère que c'est DOWN
+      // Réseau mobile lent : 10 s pour ouvrir, puis la tentative compte comme un échec.
       const connectionTimeout = setTimeout(() => {
         if (this.healthWs === socket && socket.readyState !== WebSocket.OPEN) {
-          console.log('WS Connection timeout - API considered unavailable');
           this.handleWsDisconnection();
+          try { socket.close(); } catch { /* ignore */ }
         }
-      }, 5000);
+      }, WS_OPEN_TIMEOUT_MS);
 
       socket.onopen = () => {
-        if (this.healthWs !== socket) return;
         clearTimeout(connectionTimeout);
-        this.onHealthChange?.(true);
+        if (this.healthWs !== socket) return;
+        this.health.socketOpened();
         if (this.reconnectTimer) {
           clearTimeout(this.reconnectTimer);
           this.reconnectTimer = null;
@@ -317,14 +326,14 @@ class ApiService {
 
   private handleWsDisconnection() {
     this.healthWs = null;
-    this.onHealthChange?.(false);
-
-    // Tenter de se reconnecter toutes les 5 secondes
+    if (this.backgrounded) return;
+    this.health.socketFailed();
+    // Tout de suite d'abord (connexion coupée car inactive), puis de plus en plus espacé.
     if (!this.reconnectTimer) {
       this.reconnectTimer = setTimeout(() => {
         this.reconnectTimer = null;
         this.connectHealthWs();
-      }, 5000);
+      }, this.health.reconnectDelay());
     }
   }
 
@@ -415,6 +424,8 @@ class ApiService {
         headers,
         signal: controller.signal,
       });
+      // Le serveur a répondu : il est joignable, même si la requête échoue (4xx).
+      this.health.httpAnswered(response.status);
 
       let data: any;
       try { data = await response.json(); }

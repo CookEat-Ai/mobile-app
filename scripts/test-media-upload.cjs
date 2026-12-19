@@ -56,6 +56,7 @@ const api = load('services/api.ts', {
     } };
   },
 }, id => {
+  if (id === './apiHealth') return load('services/apiHealth.ts', {}, () => ({}));
   if (id === './responseCache') return { responseCache: { invalidatePersonal() {} }, responseCachePolicy: () => null };
   if (id === 'expo-file-system') return { File: LocalFile };
   if (id.includes('anonymousSession')) return {
