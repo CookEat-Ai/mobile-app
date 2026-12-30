@@ -4,14 +4,16 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import type { CostEstimate } from '../../services/api';
+import { useCurrencyConversion } from '../../services/currency';
 
 export function MealCostEstimate({ cost, compact = false, total = false, budget, panel = false, style }: {
   cost?: CostEstimate; compact?: boolean; total?: boolean; budget?: number;
   panel?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const { t, i18n } = useTranslation();
+  const display = useCurrencyConversion(cost?.currency);
   if (!cost) return null;
-  const money = (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: cost.currency }).format(value);
+  const money = (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: display.currency }).format(value * display.rate);
   const complete = cost.status === 'estimated' && cost.amount !== null && Number.isFinite(cost.amount);
   const amount = complete ? cost.amount!
     : cost.status === 'partial' ? cost.knownAmount : null;

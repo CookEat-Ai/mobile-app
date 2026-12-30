@@ -2806,5 +2806,42 @@
         "digestion": "Refeições caseiras e variadas. Se sua digestão incomoda, fale com seu médico ou sua obstetriz."
       }
     }
+  },
+  "currency": {
+    "title": "Moeda",
+    "automatic": "Automática (região do celular)",
+    "help": "Todos os preços e orçamentos aparecem nesta moeda. Os preços continuam estimados para o seu país.",
+    "names": {
+      "EUR": "Euro",
+      "USD": "Dólar americano",
+      "GBP": "Libra esterlina",
+      "CHF": "Franco suíço",
+      "CAD": "Dólar canadense",
+      "AUD": "Dólar australiano",
+      "MXN": "Peso mexicano",
+      "BRL": "Real brasileiro",
+      "ARS": "Peso argentino",
+      "CLP": "Peso chileno",
+      "COP": "Peso colombiano",
+      "PEN": "Sol peruano",
+      "UYU": "Peso uruguaio",
+      "MAD": "Dirham marroquino",
+      "DZD": "Dinar argelino",
+      "TND": "Dinar tunisiano",
+      "XOF": "Franco CFA (África Ocidental)",
+      "XAF": "Franco CFA (África Central)",
+      "EGP": "Libra egípcia",
+      "AED": "Dirham dos Emirados",
+      "SAR": "Rial saudita",
+      "TRY": "Lira turca",
+      "PLN": "Zloty polonês",
+      "CZK": "Coroa tcheca",
+      "RON": "Leu romeno",
+      "SEK": "Coroa sueca",
+      "NOK": "Coroa norueguesa",
+      "DKK": "Coroa dinamarquesa",
+      "JPY": "Iene japonês",
+      "INR": "Rupia indiana"
+    }
   }
 }

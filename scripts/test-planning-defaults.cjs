@@ -43,7 +43,7 @@ const jsx = (type, props, ...children) => ({ type, props: { ...props, children }
 const nodes = node => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 const text = node => node == null ? '' : typeof node !== 'object' ? String(node) : Array.isArray(node) ? node.map(text).join('') : text(node.props?.children);
 let mockProfile = { goal: 'lose_weight' };
-function screen({ source = 'selected', demo = true, failure = false } = {}) {
+function screen({ source = 'selected', demo = true, failure = false, device = 'EUR' } = {}) {
   const slots = [], effects = [], routes = [], requests = []; let cursor = 0, tree;
   const react = { __esModule: true, createElement: jsx,
     useState(value) { const index = cursor++; if (!(index in slots)) slots[index] = value; return [slots[index], next => { slots[index] = typeof next === 'function' ? next(slots[index]) : next; }]; },
@@ -71,6 +71,7 @@ function screen({ source = 'selected', demo = true, failure = false } = {}) {
     '../../services/presentationMode': { isPresentationModeEnabled: async () => demo },
     '../../services/fitnessProfile': { loadFitnessProfile: async () => ({ ...mockProfile }) },
     '../../services/ingredientCategories': { ingredientCategories: () => [] },
+    '../../services/currency': require('./helpers/currency.cjs')({ device }),
     '../../services/haptics': { feedback: { selection() {}, confirm() {}, error() {} } },
     '../../services/analytics': { __esModule: true, default: { track: async () => {} } },
     '../../services/api': { apiService: { getCatalogCuisines: async () => ({ data: { cuisines: [] } }), getMealPlanById: async (id, user) => {
@@ -137,6 +138,9 @@ function screen({ source = 'selected', demo = true, failure = false } = {}) {
   for (const key of ['servings', 'weeklyBudget', 'country', 'currency', 'cookingLevel', 'mealBudget', 'duration', 'diet', 'pantryMode']) assert.equal(sent[key], mapped[key], `regeneration preserves ${key}`);
   for (const key of ['cookingDays', 'equipments', 'cuisineIds', 'excludedIngredients', 'pantryIngredients']) assert.equal(sent[key].join(','), mapped[key].join(','), `regeneration preserves ${key}`);
   assert.equal(sent.goal, 'gain_muscle');
+  const dollars = screen({ device: 'USD' }); dollars.render(); await tick(); dollars.render();
+  dollars.choice('fitnessOnboarding.options.goal.gain_muscle'); dollars.next(); dollars.next();
+  assert.equal(dollars.find('PlanningBudgetPicker').props.value.toFixed(2), '73.14', 'regenerating keeps the same budget in the new currency');
   const skipped = screen(); skipped.render(); await tick(); skipped.render();
   skipped.choice('fitnessOnboarding.options.goal.gain_muscle'); skipped.next(); skipped.next(); skipped.next();
   const skip = nodes(skipped.tree).find(node => node.type === 'TouchableOpacity' && text(node) === 'planningFlow.skip');

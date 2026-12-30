@@ -1,3 +1,4 @@
+import { convertCost } from './currency';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { MealPlan, ShoppingListItem } from './api';
 import { recipeForServings } from './recipeServings';
@@ -47,7 +48,7 @@ export async function personalMealPlan(plan: MealPlan | null, userId: string): P
     // Plan quantities remain per person; the recipe detail patch is household sized.
     const perPerson = recipeForServings({ingredients:patch.ingredients,steps:patch.steps,servings:patch.servings || 1},1);
     return {...meal, title:patch.title, ingredients:perPerson.ingredients, steps:perPerson.steps, servings:patch.servings || 1,
-      ingredientServings:1, cookingTime:patch.cooking_time, chefTip:patch.chef_tip, image:'',artworkOnly:true,estimatedCost:patch.estimatedCost,
+      ingredientServings:1, cookingTime:patch.cooking_time, chefTip:patch.chef_tip, image:'',artworkOnly:true,estimatedCost:convertCost(patch.estimatedCost,plan.estimatedCost?.currency),
       calories:parseFloat(patch.calories),proteins:parseFloat(patch.proteins),carbs:parseFloat(patch.carbs),fats:parseFloat(patch.lipids)};
   }));
   if (!changed) return plan;

@@ -36,6 +36,7 @@ function harness(storage = new Map([['userId', 'alice']]), base = 'https://examp
     'expo/fetch': { fetch: (...args) => context.fetch(...args) },
     './mealPhotoStream': {},
     './apiHealth': apiHealthModule,
+    './currency': require('./helpers/currency.cjs')({ storage, fail: () => failStorage }),
     'react-native-sse': { __esModule: true, default: class {
       constructor() { this.listeners = {}; sources.push(this); }
       addEventListener(event, cb) { this.listeners[event] = cb; }

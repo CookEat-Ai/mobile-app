@@ -2810,5 +2810,42 @@
         "digestion": "Des repas faits maison et variés. Si ta digestion te gêne, parles-en à ton médecin ou à ta sage-femme."
       }
     }
+  },
+  "currency": {
+    "title": "Devise",
+    "automatic": "Automatique (région du téléphone)",
+    "help": "Tous les prix et budgets s'affichent dans cette devise. Les prix restent estimés pour ton pays.",
+    "names": {
+      "EUR": "Euro",
+      "USD": "Dollar américain",
+      "GBP": "Livre sterling",
+      "CHF": "Franc suisse",
+      "CAD": "Dollar canadien",
+      "AUD": "Dollar australien",
+      "MXN": "Peso mexicain",
+      "BRL": "Real brésilien",
+      "ARS": "Peso argentin",
+      "CLP": "Peso chilien",
+      "COP": "Peso colombien",
+      "PEN": "Sol péruvien",
+      "UYU": "Peso uruguayen",
+      "MAD": "Dirham marocain",
+      "DZD": "Dinar algérien",
+      "TND": "Dinar tunisien",
+      "XOF": "Franc CFA (Afrique de l'Ouest)",
+      "XAF": "Franc CFA (Afrique centrale)",
+      "EGP": "Livre égyptienne",
+      "AED": "Dirham des Émirats",
+      "SAR": "Riyal saoudien",
+      "TRY": "Livre turque",
+      "PLN": "Zloty polonais",
+      "CZK": "Couronne tchèque",
+      "RON": "Leu roumain",
+      "SEK": "Couronne suédoise",
+      "NOK": "Couronne norvégienne",
+      "DKK": "Couronne danoise",
+      "JPY": "Yen japonais",
+      "INR": "Roupie indienne"
+    }
   }
 }

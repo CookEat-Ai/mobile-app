@@ -11,6 +11,7 @@ import { API_BASE_URL, WS_URL } from '../config/api';
 import { ApiHealth, WS_OPEN_TIMEOUT_MS } from './apiHealth';
 import i18n, { resolveSupportedLanguage } from '../i18n';
 import { responseCache, responseCachePolicy, type ReadOptions } from './responseCache';
+import { currentCurrency } from './currency';
 import { personalMealPlan, writePersonalShoppingState } from './personalRecipe';
 
 function parsePartialJSON(text: string): any {
@@ -860,7 +861,7 @@ class ApiService {
   async chatAboutRecipe(input: { recipe: any; message: string; history: import('./personalRecipe').RecipeChatMessage[] }) {
     const locale = Localization.getLocales()[0];
     return this.request<{ action: 'answer' | 'modify' | 'refuse'; reply: string; recipe: Record<string, any> | null }>('/recipe/chat', {
-      method: 'POST', body: JSON.stringify({ ...input, language: this.getCurrentLanguage(), country: input.recipe.estimatedCost?.country || locale?.regionCode || 'FR', currency: input.recipe.estimatedCost?.currency || locale?.currencyCode || 'EUR' }),
+      method: 'POST', body: JSON.stringify({ ...input, language: this.getCurrentLanguage(), country: input.recipe.estimatedCost?.country || locale?.regionCode || 'FR', currency: input.recipe.estimatedCost?.currency || await currentCurrency() || 'EUR' }),
     }, 90000);
   }
 
@@ -878,7 +879,7 @@ class ApiService {
 
   async getPlanningBudgetOptions(servings:number, days = 7) {
     const locale=Localization.getLocales()[0];
-    return this.request<{country:string;currency:string;servings:number;minimum:number;maximum:number;step:number;defaultAmount:number;horizonDays:number}>(`/meal-plans/budget-options?servings=${servings}&days=${days}&country=${encodeURIComponent(locale?.regionCode||'FR')}&currency=${encodeURIComponent(locale?.currencyCode||'EUR')}`, {}, 8000);
+    return this.request<{country:string;currency:string;servings:number;minimum:number;maximum:number;step:number;defaultAmount:number;horizonDays:number}>(`/meal-plans/budget-options?servings=${servings}&days=${days}&country=${encodeURIComponent(locale?.regionCode||'FR')}&currency=${encodeURIComponent(await currentCurrency()||'EUR')}`, {}, 8000);
   }
 
   async getMealPlan(userId: string, weekStart?: string, preview = false, readOptions: ReadOptions = {}) {
@@ -923,7 +924,7 @@ class ApiService {
   }) {
     const locale = Localization.getLocales()?.[0];
     const preferences = { ...input.preferences, country: input.preferences.country || locale?.regionCode || 'FR',
-      currency: input.preferences.currency || locale?.currencyCode || undefined };
+      currency: input.preferences.currency || await currentCurrency() };
     const response = await this.request<{ success: boolean; plan: MealPlan; restored?: boolean }>('/meal-plans/draft', {
       method: 'POST',
       body: JSON.stringify({ ...input, preferences, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, language: this.getCurrentLanguage() }),

@@ -243,6 +243,7 @@ function camera(recipeParams = {}) {
     '../../services/pantryDefaults': { loadSavedPantryIngredientNames: async () => null, savePantryIngredientNames: async () => {} },
     'expo-router': { router: { back() {}, push() { throw new Error('review cannot generate immediately'); } }, useLocalSearchParams: () => ({}), useFocusEffect() {} },
     'react-i18next': { useTranslation: () => ({ t: configureTranslation, i18n: { language: 'fr' } }) },
+    '../../services/currency': require('./helpers/currency.cjs')(),
     '../../hooks/useResponsive': { contentColumn: () => ({}), useResponsive: () => ({ gutter: 20 }) },
     '../../hooks/usePlanningClock': { usePlanningClock: () => ({ weekStart: '2026-10-14', now: new Date('2026-10-14T12:00:00Z') }) },
     '../../services/haptics': { feedback },

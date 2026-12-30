@@ -28,7 +28,7 @@ assert.equal(layout.getTabBarHeight(834,1210), 72);
 const React = { createElement: (type, props, ...children) => ({type, props:{...props,children}}), useState: () => [false,()=>{}] };
 let expanded = false;
 React.useState = () => [expanded,()=>{}];
-const { MealCostEstimate } = load('components/planning/MealCostEstimate.tsx', { react: React, 'react-native': { Linking:{},StyleSheet:{create:s=>s},Text:'Text',TouchableOpacity:'Button',View:'View' }, '@expo/vector-icons':{Ionicons:'Icon'}, 'react-i18next':{useTranslation:()=>({t:(key,props)=>key+(props?JSON.stringify(props):''),i18n:{language:'fr'}})}, '../../constants/AppTheme':require('./helpers/ui-theme.cjs') });
+const { MealCostEstimate } = load('components/planning/MealCostEstimate.tsx', { react: React, 'react-native': { Linking:{},StyleSheet:{create:s=>s},Text:'Text',TouchableOpacity:'Button',View:'View' }, '@expo/vector-icons':{Ionicons:'Icon'}, 'react-i18next':{useTranslation:()=>({t:(key,props)=>key+(props?JSON.stringify(props):''),i18n:{language:'fr'}})}, '../../constants/AppTheme':require('./helpers/ui-theme.cjs'), '../../services/currency':require('./helpers/currency.cjs')() });
 const walk = node => Array.isArray(node)?node.flatMap(walk):node&&typeof node==='object'?[node,...walk(node.props?.children)]:[];
 const cost={status:'estimated',amount:26.7,knownAmount:26.7,perServing:3.81,low:22,high:32,servings:1,currency:'EUR',missingIngredients:[]};
 for(const amount of [0,26.7,35,30000]) {

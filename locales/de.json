@@ -2806,5 +2806,42 @@
         "digestion": "Abwechslungsreiche, selbst gekochte Mahlzeiten. Wenn dich deine Verdauung stört, sprich mit deiner Ärztin, deinem Arzt oder deiner Hebamme."
       }
     }
+  },
+  "currency": {
+    "title": "Währung",
+    "automatic": "Automatisch (Region des Telefons)",
+    "help": "Alle Preise und Budgets werden in dieser Währung angezeigt. Die Preise werden weiterhin für dein Land geschätzt.",
+    "names": {
+      "EUR": "Euro",
+      "USD": "US-Dollar",
+      "GBP": "Britisches Pfund",
+      "CHF": "Schweizer Franken",
+      "CAD": "Kanadischer Dollar",
+      "AUD": "Australischer Dollar",
+      "MXN": "Mexikanischer Peso",
+      "BRL": "Brasilianischer Real",
+      "ARS": "Argentinischer Peso",
+      "CLP": "Chilenischer Peso",
+      "COP": "Kolumbianischer Peso",
+      "PEN": "Peruanischer Sol",
+      "UYU": "Uruguayischer Peso",
+      "MAD": "Marokkanischer Dirham",
+      "DZD": "Algerischer Dinar",
+      "TND": "Tunesischer Dinar",
+      "XOF": "CFA-Franc (Westafrika)",
+      "XAF": "CFA-Franc (Zentralafrika)",
+      "EGP": "Ägyptisches Pfund",
+      "AED": "VAE-Dirham",
+      "SAR": "Saudi-Riyal",
+      "TRY": "Türkische Lira",
+      "PLN": "Polnischer Zloty",
+      "CZK": "Tschechische Krone",
+      "RON": "Rumänischer Leu",
+      "SEK": "Schwedische Krone",
+      "NOK": "Norwegische Krone",
+      "DKK": "Dänische Krone",
+      "JPY": "Japanischer Yen",
+      "INR": "Indische Rupie"
+    }
   }
 }

@@ -39,7 +39,9 @@ export function PlanningBudgetPicker({ people, days, value, onChange }: {
                 throw new Error('budget_unavailable');
             const next = budgetOptionsForDays(response.data, days);
             setOptions(next);
-            const amount = value && value >= next.minimum && value <= next.maximum ? value : next.defaultAmount;
+            // A budget converted from another currency lands between two slider steps.
+            const saved = value ? Math.round(value / next.step) * next.step : 0;
+            const amount = saved >= next.minimum && saved <= next.maximum ? saved : next.defaultAmount;
             change.current(amount, next);
         }).catch(() => { if (active)
             setError(true); });

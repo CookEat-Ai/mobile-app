@@ -2804,5 +2804,42 @@
         "digestion": "Varied home-cooked meals. If your digestion bothers you, talk to your doctor or midwife."
       }
     }
+  },
+  "currency": {
+    "title": "Currency",
+    "automatic": "Automatic (phone region)",
+    "help": "All prices and budgets are shown in this currency. Prices are still estimated for your country.",
+    "names": {
+      "EUR": "Euro",
+      "USD": "US dollar",
+      "GBP": "British pound",
+      "CHF": "Swiss franc",
+      "CAD": "Canadian dollar",
+      "AUD": "Australian dollar",
+      "MXN": "Mexican peso",
+      "BRL": "Brazilian real",
+      "ARS": "Argentine peso",
+      "CLP": "Chilean peso",
+      "COP": "Colombian peso",
+      "PEN": "Peruvian sol",
+      "UYU": "Uruguayan peso",
+      "MAD": "Moroccan dirham",
+      "DZD": "Algerian dinar",
+      "TND": "Tunisian dinar",
+      "XOF": "CFA franc (West Africa)",
+      "XAF": "CFA franc (Central Africa)",
+      "EGP": "Egyptian pound",
+      "AED": "UAE dirham",
+      "SAR": "Saudi riyal",
+      "TRY": "Turkish lira",
+      "PLN": "Polish zloty",
+      "CZK": "Czech koruna",
+      "RON": "Romanian leu",
+      "SEK": "Swedish krona",
+      "NOK": "Norwegian krone",
+      "DKK": "Danish krone",
+      "JPY": "Japanese yen",
+      "INR": "Indian rupee"
+    }
   }
 }

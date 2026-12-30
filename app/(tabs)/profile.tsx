@@ -9,6 +9,8 @@ import { EntranceView } from '../../components/motion/Entrance';
 import { AppScreenHeading } from '../../components/AppScreenHeading';
 import { SettingsRow } from '../../components/SettingsRow';
 import { MealRemindersModal } from '../../components/MealRemindersModal';
+import { CurrencyPickerModal } from '../../components/CurrencyPickerModal';
+import { deviceCurrency, savePreferredCurrency, usePreferredCurrency } from '../../services/currency';
 import { Ionicons } from '@expo/vector-icons';
 import { NavigationIconButton } from '../../components/NavigationIconButton';
 import React, { useCallback, useEffect, useState, useRef } from 'react';
@@ -46,6 +48,8 @@ export default function ProfileScreen() {
   const { subscriptionStatus, isLoading: subscriptionLoading, loadSubscriptionStatus, cancelSubscription } = useSubscription();
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>(resolveSupportedLanguage(i18n.language));
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
+  const [isCurrencyModalVisible, setIsCurrencyModalVisible] = useState(false);
+  const preferredCurrency = usePreferredCurrency();
   const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
   const [isPromoModalVisible, setIsPromoModalVisible] = useState(false);
   const [isMealRemindersVisible, setIsMealRemindersVisible] = useState(false);
@@ -314,6 +318,7 @@ export default function ProfileScreen() {
                       if (currentLang) {
                         await AsyncStorage.setItem('app_language', currentLang);
                       }
+                      await savePreferredCurrency(preferredCurrency);
 
                       // Revenir à l'onboarding
                       router.replace('/onboarding/welcome');
@@ -368,6 +373,8 @@ export default function ProfileScreen() {
           <SettingsRow icon="alarm-outline" title={t('mealReminders.title')} description={t('mealReminders.rowDescription')} onPress={() => setIsMealRemindersVisible(true)} />
           <View style={styles.separator} />
           <SettingsRow icon="language-outline" title={t('profile.language')} description={getLanguageText()} onPress={() => setIsLanguageModalVisible(true)} />
+          <View style={styles.separator} />
+          <SettingsRow icon="cash-outline" title={t('currency.title')} description={preferredCurrency ? t(`currency.names.${preferredCurrency}`) : [t('currency.automatic'), deviceCurrency()].filter(Boolean).join(' · ')} onPress={() => setIsCurrencyModalVisible(true)} />
           <View style={styles.separator} />
           <SettingsRow icon="mail-outline" title={t('profile.feedback')} description={t('profile.feedbackDescription')} onPress={handleFeedbackPress} />
           {!subscriptionStatus.isSubscribed && CREATOR_PROMO_CODES_ENABLED && <>
@@ -488,6 +495,7 @@ export default function ProfileScreen() {
         </TouchableWithoutFeedback>
       </Modal>
       <MealRemindersModal visible={isMealRemindersVisible} onClose={() => setIsMealRemindersVisible(false)} />
+      <CurrencyPickerModal visible={isCurrencyModalVisible} onClose={() => setIsCurrencyModalVisible(false)} />
       {/* Sélecteur de langue */}
       <Modal
         visible={isLanguageModalVisible}

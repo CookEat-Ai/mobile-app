@@ -21,6 +21,7 @@ import { ServingsControl } from '../../components/ServingsControl';
 
 import { contentColumn, useResponsive } from '../../hooks/useResponsive';
 import { apiService, type CatalogCuisine } from '../../services/api';
+import { currencyConversion, currentCurrency } from '../../services/currency';
 import { loadFitnessProfile, type FitnessGoal } from '../../services/fitnessProfile';
 import { FITNESS_GOALS } from '../../services/nutritionModel';
 import { allowedPlanningGoal, planningGoalsFor } from '../../services/planningGoal';
@@ -95,11 +96,12 @@ export default function ConfigurePlanningScreen() {
       if (!response.data?.plan) throw new Error('missing_source_plan');
       return response.data.plan;
     })();
-    void Promise.all([loadPlanningGenerationSettings(), loadFitnessProfile(), isPresentationModeEnabled(), loadSavedPantryIngredientNames(), sourcePlan]).then(([settings, profile, demo, storedPantry, plan]) => {
+    void Promise.all([loadPlanningGenerationSettings(), loadFitnessProfile(), isPresentationModeEnabled(), loadSavedPantryIngredientNames(), sourcePlan, currentCurrency()]).then(([settings, profile, demo, storedPantry, plan, currency]) => {
       if (!active) return;
       const draft = planningChoiceDraft(plan ? planningSettingsFromPlan(plan) : settings, demo && !plan, !plan);
-      setWeeklyBudget(draft.weeklyBudget);
-      setBudgetRegion(draft.country && draft.currency ? { country: draft.country, currency: draft.currency } : null);
+      const budget = draft.currency ? currencyConversion(draft.currency, currency) : null;
+      setWeeklyBudget(draft.weeklyBudget && budget ? draft.weeklyBudget * budget.rate : draft.weeklyBudget);
+      setBudgetRegion(draft.country && budget ? { country: draft.country, currency: budget.currency } : null);
       setSelectedDays(draft.cookingDays); setDuration(draft.duration); setServings(draft.servings);
       setCookingLevel(draft.cookingLevel ?? (demo ? null : 'beginner')); setMealBudget(draft.mealBudget ?? (demo ? null : 'budget_medium'));
       setEquipments(draft.equipments ?? (demo ? null : ['standard-kitchen']));
