@@ -11,7 +11,7 @@ import { consumePlanningReveal } from '../../services/planningReveal';
 import { planningStyles } from './PlanningStyles';
 
 /** Reveal each selected day, using the real plan cards and nutrition totals. */
-export function usePlanningReveal(hasMeals: boolean, dayIndices: number[], selectDay: (day: number) => void, planId: string, onRevealStart?: () => void) {
+export function usePlanningReveal(hasMeals: boolean, dayIndices: number[], selectDay: (day: number) => void, planId: string, updatedAt?: string, onRevealStart?: () => void) {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const allowed = useMotionAllowed();
@@ -40,7 +40,7 @@ export function usePlanningReveal(hasMeals: boolean, dayIndices: number[], selec
   }, [stop]));
   useLayoutEffect(() => {
     if (!focused || !hasMeals || !daysKey || !planId) { stop(); return; }
-    if (!consumePlanningReveal(planId)) { stop(); return; }
+    if (!consumePlanningReveal(planId, updatedAt)) { stop(); return; }
     const days = daysKey.split(',').map(Number);
     selectRef.current(days[0]);
     if (!allowed) { stop(); return; }
@@ -59,7 +59,7 @@ export function usePlanningReveal(hasMeals: boolean, dayIndices: number[], selec
     };
     timer.current = setTimeout(advance, days.length === 1 ? 500 : 360);
     return stop;
-  }, [allowed, daysKey, finish, focused, hasMeals, planId, stop]);
+  }, [allowed, daysKey, finish, focused, hasMeals, planId, stop, updatedAt]);
   return {
     visibleDayCount: playing ? step + 1 : dayIndices.length,
     dayAnimationKey: playing ? `${planId}:${entrance}` : undefined,

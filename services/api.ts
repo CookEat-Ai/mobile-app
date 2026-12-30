@@ -928,7 +928,7 @@ class ApiService {
       method: 'POST',
       body: JSON.stringify({ ...input, preferences, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, language: this.getCurrentLanguage() }),
     }, 90000);
-    if (response.data?.plan?._id && !response.data.restored) markPlanningReveal(response.data.plan._id);
+    if (response.data?.plan?._id && !response.data.restored) markPlanningReveal(response.data.plan._id, response.data.plan.updatedAt);
     return response;
   }
 

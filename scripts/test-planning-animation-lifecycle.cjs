@@ -45,7 +45,7 @@ function harness({ motionAllowed = true, generated = false } = {}) {
     'expo-router': {useFocusEffect: fn => effect(fn, [fn], true)},
     '../../contexts/MotionPreferences': {useMotionAllowed: () => motionAllowed}, '@expo/vector-icons': {},
     'react-i18next': {useTranslation: () => ({ t: key => key })}, '../../constants/AppTheme': require('./helpers/ui-theme.cjs'),
-    '../../services/planningReveal': {consumePlanningReveal: () => { const pending = generated; generated = false; return pending; }},
+    '../../services/planningReveal': {consumePlanningReveal: (_id, updatedAt) => { if (updatedAt === 'old') return false; const pending = generated; generated = false; return pending; }},
     './PlanningStyles': {planningStyles: {meals: {}}},
   };
   const loaded = {};
@@ -54,7 +54,7 @@ function harness({ motionAllowed = true, generated = false } = {}) {
   return {
     animations,
     render: (key, origin = 100) => {cursor = 0; pending = []; const tree = loaded.PlanningMealEntrance({animationKey: key, origin, index: 0, count: 2}); pending.forEach(fn => fn()); return tree;},
-    renderReveal: selectDay => {cursor = 0; pending = []; const result = loaded.usePlanningReveal(true, [2, 4, 6], selectDay, 'new-plan'); pending.forEach(fn => fn()); return result;},
+    renderReveal: (selectDay, days = [2, 4, 6], version = 'new') => {cursor = 0; pending = []; const result = loaded.usePlanningReveal(true, days, selectDay, 'new-plan', version); pending.forEach(fn => fn()); return result;},
     blur: () => {focused = false; hooks.filter(h => h.focus).forEach(h => {h.cleanup?.(); h.cleanup = undefined;});},
     focus: () => {focused = true; hooks.filter(h => h.focus).forEach(h => {h.cleanup = h.fn();});},
     expire: () => [...timers].forEach(([id, fn]) => { if (timers.delete(id)) fn(); }),
@@ -96,6 +96,13 @@ skipped.renderReveal(selectDay); skipped.renderReveal(selectDay); skipped.expire
 skipped.renderReveal(selectDay).revealControls.children[0].props.onPress();
 skipped.expire();
 assert.deepEqual(selectedDays.splice(0), [2, 4, 2], 'skipping the reveal also selects the first day');
+
+// Reported case: 31, 1, 2, 3 were planned, then only 2 and 3 are regenerated.
+const regenerated = harness({ generated: true });
+regenerated.renderReveal(selectDay, [3, 4, 5, 6], 'old'); regenerated.renderReveal(selectDay, [3, 4, 5, 6], 'old'); regenerated.expire();
+assert.deepEqual(selectedDays.splice(0), [], 'the replaced week is never animated');
+regenerated.renderReveal(selectDay, [5, 6]); regenerated.renderReveal(selectDay, [5, 6]); regenerated.expire(); regenerated.expire();
+assert.deepEqual(selectedDays.splice(0), [5, 6, 5], 'only the newly selected days are revealed');
 
 const reduced = harness({ motionAllowed: false, generated: true });
 reduced.renderReveal(selectDay); reduced.renderReveal(selectDay); reduced.expire();

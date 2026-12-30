@@ -4,6 +4,7 @@ import { AppSpinner as ActivityIndicator } from '../../components/ui/AppSpinner'
 import { AppModal as Modal } from '../../components/ui/AppModal';
 import { AppRadii, AppTheme as theme, appStyles } from '../../constants/AppTheme';
 import { invalidatePlanning, planningRevision } from '../../services/planningUpdates';
+import { isReplacedPlanning } from '../../services/planningReveal';
 import { usePresentationMode } from '../../services/presentationMode';
 import { clearDeletedPlanReferences } from '../../services/planningDeletion';
 import { useEntranceReplay } from '../../hooks/useEntranceReplay';
@@ -50,6 +51,8 @@ export default function PlanningScreen() {
   const [deleting, setDeleting] = useState(false);
   const deleteBusy = useRef(false);
   const [plans, setPlans] = useState<MealPlan[]>([]);
+  const plansRef = useRef(plans);
+  plansRef.current = plans;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [history, setHistory] = useState(false);
@@ -89,12 +92,15 @@ export default function PlanningScreen() {
   }, [t]);
   useFocusEffect(useCallback(() => {
     const replay = shouldReplay();
+    // A regenerated week replaces the one on screen: never show or animate the old days.
+    if (plansRef.current.some(plan => isReplacedPlanning(plan._id, plan.updatedAt))) setLoading(true);
     if (replay || loadedRevision.current !== planningRevision()) void loadPlans();
     return () => { loadRequest.current += 1; };
   }, [loadPlans, shouldReplay]));
   const ordered = useMemo(() => [...plans].sort((a, b) => b.weekStart.localeCompare(a.weekStart)), [plans]);
   const clock = usePlanningClock();
   const current = displayedPlan(ordered, clock);
+  const replaced = loading && !!current && isReplacedPlanning(current._id, current.updatedAt);
   const locale = i18n.resolvedLanguage || 'fr';
   const configure = () => {
     if (deleteBusy.current) return;
@@ -138,10 +144,10 @@ export default function PlanningScreen() {
       refreshControl={<RefreshControl enabled={!deleting} refreshing={refreshing} onRefresh={() => void loadPlans(true)} tintColor={theme.ink} />}
       contentContainerStyle={{ ...contentColumn(), paddingTop: 4, paddingHorizontal: gutter, paddingBottom: theme.bottomSpace }}>
       <Text style={appStyles.title}>{t('dailyApp.weekTitle')}</Text>
-      {current && <Text style={styles.range}>{formatPlanRange(current, locale)}</Text>}
+      {current && !replaced && <Text style={styles.range}>{formatPlanRange(current, locale)}</Text>}
       {loading && <ActivityIndicator style={styles.loader} color={theme.ink} />}
       {error && <View><Text accessibilityRole="alert" style={appStyles.error}>{error}</Text><TouchableOpacity accessibilityRole="button" style={styles.historyButton} onPress={() => void loadPlans(true)}><Text style={styles.historyText}>{t('mealLibrary.retry')}</Text></TouchableOpacity></View>}
-      {current ? <>
+      {current && !replaced ? <>
         <View pointerEvents={deleting ? 'none' : 'auto'}><PlanWeekContent key={`${current._id}:${selectionKey || ''}`} plan={current} onPlanChange={updatePlan} onRevealStart={alignPlanningDays}
           onRegenerate={configure} onDelete={presentationMode ? deleteCurrentPlan : undefined} deleting={deleting}
           initialDay={selectedPlanId === current._id && selectedDay !== undefined ? Number(selectedDay) : undefined} /></View>

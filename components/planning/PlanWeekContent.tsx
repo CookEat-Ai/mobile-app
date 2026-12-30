@@ -47,7 +47,7 @@ export function PlanWeekContent({ plan, onPlanChange, initialDay, onRevealStart,
   const day = selected?.dayIndex ?? 0;
   const meals = useMemo(() => mealsForDay(plan, initialPlanDay(plan, undefined, selectedDay)), [plan, selectedDay]);
   const locale = i18n.resolvedLanguage || 'fr';
-  const { animationKey, revealControls, stopReveal, visibleDayCount, dayAnimationKey } = usePlanningReveal(plan.meals.length > 0, days.map(item => item.dayIndex), setDay, plan._id, alignDays);
+  const { animationKey, revealControls, stopReveal, visibleDayCount, dayAnimationKey } = usePlanningReveal(plan.meals.length > 0, days.map(item => item.dayIndex), setDay, plan._id, plan.updatedAt, alignDays);
   const openMeal = async (meal: MealPlanMeal) => {
     if (openingRef.current) return;
     stopReveal();

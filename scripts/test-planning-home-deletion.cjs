@@ -8,14 +8,15 @@ const current = { _id: 'current', weekStart: '2026-10-12', weekEnd: '2026-10-18'
 const older = { _id: 'older', weekStart: '2026-10-05', meals: [] };
 function deferred() { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; }
 const tick = () => new Promise(resolve => setImmediate(resolve));
-const timeRules={exports:{}},displayRules={exports:{}};
+const timeRules={exports:{}},displayRules={exports:{}},revealRules={exports:{}};
 const compileRules=file=>ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 vm.runInNewContext(compileRules('services/planning-time.ts'),{exports:timeRules.exports,Date,Intl});
 vm.runInNewContext(compileRules('services/planningDisplay.ts'),{exports:displayRules.exports,Date,Intl,require:()=>timeRules.exports});
+vm.runInNewContext(compileRules('services/planningReveal.ts'),{exports:revealRules.exports});
 function harness(demo = true) {
   let today = '2026-10-13', nextStart = today;
   const slots = []; let cursor = 0, focus, alert, tree, revision = 0, load = async () => ({ data: { plans: [current, older] } });
-  const deletion = deferred(); let deleteCalls = 0, navigation = 0, cleanup = 0, lastRoute;
+  let detail; const deletion = deferred(); let deleteCalls = 0, navigation = 0, cleanup = 0, lastRoute;
   const react = { __esModule: true, createElement: jsx, Fragment: 'Fragment',
     useRef: value => { const index = cursor++; if (!(index in slots)) slots[index] = { current: value }; return slots[index]; },
     useState: value => { const index = cursor++; if (!(index in slots)) slots[index] = value; return [slots[index], next => { slots[index] = typeof next === 'function' ? next(slots[index]) : next; }]; },
@@ -31,11 +32,12 @@ function harness(demo = true) {
     '../../hooks/useResponsive': { useResponsive: () => ({ gutter: 20 }), contentColumn: () => ({}) },
     '../../hooks/useEntranceReplay': { useEntranceReplay: () => () => true },
     '../../services/presentationMode': { usePresentationMode: () => demo },
+    '../../services/planningReveal': revealRules.exports,
     '../../services/planningUpdates': { planningRevision: () => revision, invalidatePlanning: () => { revision++; } },
     '../../services/planningDeletion': { clearDeletedPlanReferences: async () => { cleanup++; } },
     '../../services/weeklyPlanning': { planningStartKey: () => current.weekStart },
     '../../services/planningDisplay': {...displayRules.exports,displayedPlan:(plans,clock={today,weekStart:nextStart})=>displayRules.exports.displayedPlan(plans,clock)},
-    '../../services/api': { apiService: { listMealPlans: () => load(), getMealPlanById: async () => ({ data: { plan: current } }), deleteMealPlan: () => { deleteCalls++; return deletion.promise; } } },
+    '../../services/api': { apiService: { listMealPlans: () => load(), getMealPlanById: async id => ({ data: { plan: detail || current } }), deleteMealPlan: () => { deleteCalls++; return deletion.promise; } } },
     '../../constants/AppTheme': require('./helpers/ui-theme.cjs'),
     '../../components/planning/PlanningStyles': { planningStyles: {} },
   };
@@ -54,7 +56,7 @@ function harness(demo = true) {
     return nodes(tree).find(n => n.type === 'TouchableOpacity' && text(n).includes(key));
   };
   render();
-  return { render, button, regenerate: () => nodes(tree).find(node => node.type === 'PlanWeekContent').props.onRegenerate(), get lastRoute() { return lastRoute; }, setDay: (value, start = value) => {today=value;nextStart=start;}, focus: () => focus(), deleteResult: deletion.resolve, confirm: () => alert[2].find(item => item.style === 'destructive').onPress(), setLoad: fn => { load = fn; },
+  return { render, button, regenerate: () => nodes(tree).find(node => node.type === 'PlanWeekContent').props.onRegenerate(), get lastRoute() { return lastRoute; }, setDay: (value, start = value) => {today=value;nextStart=start;}, focus: () => focus(), deleteResult: deletion.resolve, confirm: () => alert[2].find(item => item.style === 'destructive').onPress(), setLoad: fn => { load = fn; }, setDetail: plan => { detail = plan; }, get week() { return nodes(tree).find(node => node.type === 'PlanWeekContent')?.props.plan; },
     get calls() { return deleteCalls; }, get cleanup() { return cleanup; }, get navigation() { return navigation; }, get planIds() { return slots.find(value => Array.isArray(value) && value.some(v => v?._id))?.map(v => v._id) || []; } };
 }
 (async () => {
@@ -91,5 +93,15 @@ function harness(demo = true) {
   lateEvening.setLoad(async () => ({ data: { plans: [startsTomorrow, older] } }));
   lateEvening.focus(); await tick(); lateEvening.render();
   assert.equal(lateEvening.button('dailyApp.createWeek'), undefined, 'a plan created after 22:00 replaces the empty state immediately');
+  // Regenerating with fewer days keeps the plan id: the old days must not come back.
+  const old = { ...current, updatedAt: '2026-10-13T05:00:00.000Z', preferences: {cookingDays:[3,4,5,6]} };
+  const next = { ...current, updatedAt: '2026-10-13T05:56:00.000Z', preferences: {cookingDays:[5,6]} };
+  const regenerated = harness(); regenerated.setLoad(async () => ({ data: { plans: [old] } })); regenerated.setDetail(old);
+  regenerated.focus(); await tick(); regenerated.render(); assert.equal(regenerated.week, old);
+  revealRules.exports.markPlanningReveal(next._id, next.updatedAt);
+  const reload = deferred(); regenerated.setLoad(() => reload.promise); regenerated.setDetail(next);
+  regenerated.focus(); regenerated.render(); assert.equal(regenerated.week, undefined, 'the replaced week is hidden while the new one loads');
+  reload.resolve({ data: { plans: [next] } }); await tick(); regenerated.render();
+  assert.equal(regenerated.week, next, 'the new week is shown once loaded');
   console.log('Home deletion passed: demo-only action, confirmation, duplicates, failure, empty state, late-evening recreation, preserved history and stale loading.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -164,7 +164,7 @@ export default function WeeklyPlanPreviewScreen() {
   }), [i18n.language, weekStart, plan?.weekStart]);
   const visibleDays = useMemo(() => days.filter((day) => (plan?.meals || []).some((meal) => meal.dayIndex === day.dayIndex)), [days, plan?.meals]);
   const meals = useMemo(() => (plan?.meals || []).filter((meal) => (meal.dayIndex ?? 0) === selectedDay).sort((a, b) => a.position - b.position), [plan?.meals, selectedDay]);
-  const { animationKey, revealControls, stopReveal, visibleDayCount, dayAnimationKey } = usePlanningReveal(!loading && Boolean(plan?.meals.length), visibleDays.map(day => day.dayIndex), setSelectedDay, plan?._id || '');
+  const { animationKey, revealControls, stopReveal, visibleDayCount, dayAnimationKey } = usePlanningReveal(!loading && Boolean(plan?.meals.length), visibleDays.map(day => day.dayIndex), setSelectedDay, plan?._id || '', plan?.updatedAt);
   const selectedDayLabel = days.find((day) => day.dayIndex === selectedDay)?.label || '';
 
   const openMeal = async (meal: MealPlanMeal) => {
