@@ -5,20 +5,18 @@ import { useTranslation } from 'react-i18next';
 
 import { AppRadii, AppTheme as theme, appStyles } from '../constants/AppTheme';
 import { CURRENCY_OPTIONS, deviceCurrency, savePreferredCurrency, usePreferredCurrency, type CurrencyOption } from '../services/currency';
+import { SHEET_MAX_WIDTH, useSheetHeaderInset } from '../hooks/useSheetHeaderInset';
 import { feedback } from '../services/haptics';
 import { AppScreenHeading } from './AppScreenHeading';
 import { NavigationIconButton } from './NavigationIconButton';
 import { AppModal as Modal } from './ui/AppModal';
 
-const SHEET_WIDTH = 560;
-
 /** Changes the currency of every price and budget, including the plans already created. */
 export function CurrencyPickerModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { height, width } = useWindowDimensions();
-  // The iPhone Duo camera sits in the top right corner, over the sheet header.
-  const headerInset = Math.max(0, insets.right - Math.max(0, width - SHEET_WIDTH) / 2);
+  const { height } = useWindowDimensions();
+  const headerInset = useSheetHeaderInset();
   const current = usePreferredCurrency();
   const device = deviceCurrency();
   const select = (value: CurrencyOption | null) => {
@@ -56,7 +54,7 @@ export function CurrencyPickerModal({ visible, onClose }: { visible: boolean; on
 }
 const styles = StyleSheet.create({
   overlay: { flex: 1, width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { backgroundColor: theme.background, width: '100%', maxWidth: SHEET_WIDTH, borderTopLeftRadius: AppRadii.sheet, borderTopRightRadius: AppRadii.sheet, padding: 20, overflow: 'hidden' },
+  sheet: { backgroundColor: theme.background, width: '100%', maxWidth: SHEET_MAX_WIDTH, borderTopLeftRadius: AppRadii.sheet, borderTopRightRadius: AppRadii.sheet, padding: 20, overflow: 'hidden' },
   help: { ...appStyles.subtitle, marginBottom: 16 },
   option: { minHeight: 58, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderRadius: AppRadii.control, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface, marginBottom: 10 },
   optionSelected: { backgroundColor: theme.yellow, borderColor: theme.yellow },

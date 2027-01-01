@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconSymbol } from '../../components/ui/IconSymbol';
 
 import { contentColumn, useResponsive } from '../../hooks/useResponsive';
+import { SHEET_MAX_WIDTH, useSheetHeaderInset } from '../../hooks/useSheetHeaderInset';
 import { useSubscription } from '../../hooks/useSubscription';
 import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from 'react-i18next';
@@ -50,6 +51,7 @@ export default function ProfileScreen() {
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [isCurrencyModalVisible, setIsCurrencyModalVisible] = useState(false);
   const preferredCurrency = usePreferredCurrency();
+  const sheetHeaderInset = useSheetHeaderInset();
   const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
   const [isPromoModalVisible, setIsPromoModalVisible] = useState(false);
   const [isMealRemindersVisible, setIsMealRemindersVisible] = useState(false);
@@ -514,12 +516,14 @@ export default function ProfileScreen() {
                     { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: screenHeight - insets.top - 24 },
                   ]}
                 >
-                  <AppScreenHeading title={t('profile.language')} action={<NavigationIconButton kind="close"
+                  <View style={{ paddingRight: sheetHeaderInset }}>
+                    <AppScreenHeading title={t('profile.language')} action={<NavigationIconButton kind="close"
                       style={styles.modalCloseButton}
                       onPress={() => setIsLanguageModalVisible(false)}
                       accessibilityRole="button"
                       accessibilityLabel={t('common.close')}
                      />} />
+                  </View>
 
                   <ScrollView showsVerticalScrollIndicator={false}>
                   {LANGUAGE_OPTIONS.map((option) => {
@@ -638,7 +642,7 @@ const styles = StyleSheet.create({
   manageText: { ...appStyles.textAction, marginTop: 8 },
   modalOverlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   modalOverlayInner: { flex: 1, width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
-  modalContent: { backgroundColor: theme.background, width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: AppRadii.sheet, borderTopRightRadius: AppRadii.sheet, padding: 20, overflow: 'hidden' },
+  modalContent: { backgroundColor: theme.background, width: '100%', maxWidth: SHEET_MAX_WIDTH, alignSelf: 'center', borderTopLeftRadius: AppRadii.sheet, borderTopRightRadius: AppRadii.sheet, padding: 20, overflow: 'hidden' },
   modalCloseButton: {},
   modalScrollView: { width: '100%', flexShrink: 1 },
   modalScrollContent: { paddingBottom: 8 },

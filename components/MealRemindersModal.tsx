@@ -3,6 +3,7 @@ import { AppSpinner as ActivityIndicator } from './ui/AppSpinner';
 import { AppScreenHeading } from './AppScreenHeading';
 import { NavigationIconButton } from './NavigationIconButton';
 import { AppRadii, AppTheme as theme, appStyles } from '../constants/AppTheme';
+import { SHEET_MAX_WIDTH, useSheetHeaderInset } from '../hooks/useSheetHeaderInset';
 import { feedback } from '../services/haptics';
 import { notificationService } from '../services/notificationService';
 import api, { type MealReminderTimes } from '../services/api';
@@ -27,6 +28,7 @@ export function MealRemindersModal({ visible, onClose }: { visible: boolean; onC
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const headerInset = useSheetHeaderInset();
   const [times, setTimes] = useState<MealReminderTimes | null>(null);
   const [saved, setSaved] = useState<MealReminderTimes | null>(null);
   const [defaults, setDefaults] = useState(DEFAULT_TIMES);
@@ -83,9 +85,11 @@ export function MealRemindersModal({ visible, onClose }: { visible: boolean; onC
       <View style={styles.overlay}>
         <TouchableWithoutFeedback>
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: height - insets.top - 24 }]}>
-            <AppScreenHeading title={t('mealReminders.title')} action={<NavigationIconButton kind="close" onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} />} />
+            <View style={{ paddingRight: headerInset }}>
+              <AppScreenHeading title={t('mealReminders.title')} action={<NavigationIconButton kind="close" onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} />} />
+            </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-              <Text style={appStyles.subtitle}>{t('mealReminders.subtitle')}</Text>
+              <Text style={[appStyles.subtitle, { paddingRight: headerInset }]}>{t('mealReminders.subtitle')}</Text>
               {!enabled && <TouchableOpacity accessibilityRole="button" onPress={() => { void enable(); }} style={styles.notice}>
                 <Ionicons name="notifications-off-outline" size={20} color={theme.ink} />
                 <Text style={[appStyles.textAction, { flex: 1 }]}>{t('mealReminders.enableNotifications')}</Text>
@@ -126,7 +130,7 @@ export function MealRemindersModal({ visible, onClose }: { visible: boolean; onC
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { backgroundColor: theme.background, width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: AppRadii.sheet, borderTopRightRadius: AppRadii.sheet, padding: 20, overflow: 'hidden' },
+  sheet: { backgroundColor: theme.background, width: '100%', maxWidth: SHEET_MAX_WIDTH, alignSelf: 'center', borderTopLeftRadius: AppRadii.sheet, borderTopRightRadius: AppRadii.sheet, padding: 20, overflow: 'hidden' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: AppRadii.control, backgroundColor: theme.yellowSoft },
   loading: { paddingVertical: 32, alignItems: 'center' },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderRadius: AppRadii.control, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface },
