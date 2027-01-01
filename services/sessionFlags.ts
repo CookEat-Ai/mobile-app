@@ -20,3 +20,12 @@ export const hasShownExitOfferInSession = (): boolean => hasShownExitOfferThisSe
 export const markExitOfferShownInSession = (): void => {
   hasShownExitOfferThisSession = true;
 };
+
+/** Question « qu'est-ce qui t'a arrêté ? » : une seule fois par session. */
+let hasAskedPurchaseCancelReasonThisSession = false;
+
+export const hasAskedPurchaseCancelReasonInSession = (): boolean => hasAskedPurchaseCancelReasonThisSession;
+
+export const markPurchaseCancelReasonAskedInSession = (): void => {
+  hasAskedPurchaseCancelReasonThisSession = true;
+};

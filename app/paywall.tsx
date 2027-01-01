@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Purchases, { PurchasesOffering, PurchasesPackage } from 'react-native-purchases';
 import { PaywallView } from '../components/PaywallView';
 import { ExitOfferPaywallView } from '../components/ExitOfferPaywallView';
+import { PurchaseCancelReasonSheet, type PurchaseCancelReason } from '../components/PurchaseCancelReasonSheet';
 import { resolvePaywallCopy } from '../services/paywallCopy';
 import type { EntryFeature } from '../services/analytics';
 import { Accelerometer } from 'expo-sensors';
@@ -32,6 +33,8 @@ import {
   markWheelShownInSession,
   hasShownExitOfferInSession,
   markExitOfferShownInSession,
+  hasAskedPurchaseCancelReasonInSession,
+  markPurchaseCancelReasonAskedInSession,
 } from '../services/sessionFlags';
 import { LUCKY_WHEEL_ENABLED } from '../config/features';
 import {
@@ -58,7 +61,7 @@ type PaywallState = 'STANDARD' | 'WHEEL' | 'DISCOUNTED' | 'PROMO_DISCOUNTED';
  * correspondre à l'offering `discount_80` côté RevenueCat.
  */
 const EXIT_OFFER_DISCOUNT = 80;
-const PAYWALL_DESIGN_VARIANT = 'short_contextual_proof_v1';
+const PAYWALL_DESIGN_VARIANT = 'visible_trial_price_v2';
 
 export default function PaywallScreen() {
   const hasActiveSubscription = (customerInfo: any): boolean => {
@@ -188,6 +191,9 @@ export default function PaywallScreen() {
   const [hasOfferingsError, setHasOfferingsError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [showCodeModal, setShowCodeModal] = useState(false);
+  const [showCancelReason, setShowCancelReason] = useState(false);
+  /** Contexte de l'achat annulé, joint à la réponse. */
+  const cancelledPurchase = useRef<Record<string, unknown>>({});
 //
   const openSecretCodeEntry = useCallback((trigger: string) => {
     feedback.success();
@@ -206,7 +212,8 @@ export default function PaywallScreen() {
    * le téléphone, un pas un peu sec) ne doit pas ouvrir la saisie.
    */
   useEffect(() => {
-    if (showCodeModal) return;
+    // Une seule modale à la fois : la secousse attend la fin de la question.
+    if (showCodeModal || showCancelReason) return;
 //
     const detect = createShakeDetector();
     let cancelled = false;
@@ -221,7 +228,7 @@ export default function PaywallScreen() {
       cancelled = true;
       subscription.remove();
     };
-  }, [showCodeModal, openSecretCodeEntry]);
+  }, [showCodeModal, showCancelReason, openSecretCodeEntry]);
 //
   const finishAccessActivation = useCallback(async () => {
     consumeRecentActivation();
@@ -714,6 +721,29 @@ export default function PaywallScreen() {
   }, [viewState, paywallAnalyticsProperties]);
 
   /**
+   * Demande ce qui a arrêté l'utilisateur, avant toute offre de sortie : posée
+   * après la remise, la question mesurerait la remise. Une fois par session.
+   */
+  const maybeAskCancelReason = (context: Record<string, unknown>): boolean => {
+    if (hasAskedPurchaseCancelReasonInSession()) return false;
+
+    markPurchaseCancelReasonAskedInSession();
+    cancelledPurchase.current = context;
+    analytics.track('purchase_cancel_reason_shown', { ...paywallAnalyticsProperties, ...context });
+    setShowCancelReason(true);
+    return true;
+  };
+
+  const handleCancelReason = (reason: PurchaseCancelReason | null) => {
+    analytics.track(reason ? 'purchase_cancel_reason_selected' : 'purchase_cancel_reason_skipped', {
+      ...paywallAnalyticsProperties,
+      ...cancelledPurchase.current,
+      ...(reason ? { reason } : {}),
+    });
+    setShowCancelReason(false);
+  };
+
+  /**
    * Achat déclenché par notre UI. RevenueCat reste la seule source de vérité sur
    * la transaction : on ne fait que remplacer le rendu, pas la facturation.
    */
@@ -741,11 +771,16 @@ export default function PaywallScreen() {
       // L'annulation par l'utilisateur n'est pas une erreur : on ne la remonte ni
       // à Sentry ni comme échec d'achat, sinon le taux d'échec est ininterprétable.
       if (error?.userCancelled) {
-        analytics.track('purchase_cancelled', {
-          ...paywallAnalyticsProperties,
+        const cancelContext = {
           product_id: pack.product.identifier,
-        });
-        maybeShowExitOffer();
+          package_type: pack.packageType,
+          from_state: viewState,
+          trial_eligibility: trial.status,
+          trial_days: trial.days,
+        };
+        analytics.track('purchase_cancelled', { ...paywallAnalyticsProperties, ...cancelContext });
+        // L'offre de sortie suit la fermeture de la question (`onDismiss`).
+        if (!maybeAskCancelReason(cancelContext)) maybeShowExitOffer();
       } else {
         console.error('[Paywall] Erreur achat:', error);
         analytics.track('purchase_failed', {
@@ -863,6 +898,12 @@ export default function PaywallScreen() {
       />
 
       <AccessCodeModal visible={showCodeModal} onClose={() => setShowCodeModal(false)} onActivated={finishAccessActivation} />
+
+      <PurchaseCancelReasonSheet
+        visible={showCancelReason}
+        onAnswer={handleCancelReason}
+        onDismiss={() => { maybeShowExitOffer(); }}
+      />
 
       {viewState === 'WHEEL' ? (
         <Animated.View style={[styles.container, styles.wheelContainer, { opacity: fadeAnim }]}>

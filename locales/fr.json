@@ -1167,8 +1167,20 @@
     "renewalNotice": "{{price}} par {{period}}. Annulable à tout moment dans les réglages.",
     "renewalNoticeTrial_one": "1 jour gratuit, puis {{price}} par {{period}}. Annulable à tout moment.",
     "renewalNoticeTrial_other": "{{count}} jours gratuits, puis {{price}} par {{period}}. Annulable à tout moment.",
-    "renewalNoticeTrialAnnual_one": "1 jour gratuit, puis {{price}} par an ({{monthly}}/mois). Annulable à tout moment.",
-    "renewalNoticeTrialAnnual_other": "{{count}} jours gratuits, puis {{price}} par an ({{monthly}}/mois). Annulable à tout moment.",
+    "trialPriceLine_one": "{{count}} jour gratuit, puis {{price}} par {{period}}",
+    "trialPriceLine_other": "{{count}} jours gratuits, puis {{price}} par {{period}}",
+    "cancelAnytime": "annulable à tout moment",
+    "cancelReason": {
+      "title": "Qu’est-ce qui t’a arrêté ?",
+      "subtitle": "Ta réponse nous aide à améliorer CookEat.",
+      "options": {
+        "price": "Le prix",
+        "forget_to_cancel": "J’ai peur d’oublier d’annuler",
+        "not_convinced": "L’app ne me convainc pas encore",
+        "other": "Autre raison"
+      },
+      "skip": "Passer"
+    },
     "discountApplied": "de réduction appliqués",
     "terms": "CGU",
     "privacy": "Confidentialité",

@@ -68,6 +68,8 @@ type Props = {
 /** L'annuel reste le choix recommandé, le mensuel l'alternative principale. */
 const PACKAGE_ORDER: string[] = [PACKAGE_TYPE.ANNUAL, PACKAGE_TYPE.MONTHLY, PACKAGE_TYPE.WEEKLY];
 const PLAN_BORDER_COLOR = designTheme.line;
+/** Ligne de prix d'un essai confirmé, jusqu'à deux lignes en allemand ou en grand texte. */
+const TRIAL_PRICE_RESERVED_HEIGHT = 46;
 
 function sortPackages(packages: PurchasesPackage[]): PurchasesPackage[] {
   return [...packages].sort((a, b) => {
@@ -250,24 +252,29 @@ export function PaywallView({
   const hasFreeTrial = Boolean(selectedTrialDays);
   const selectedTrialCount = selectedTrialDays ?? 7;
 
-  const renewalNotice = selectedPackage
-    ? hasFreeTrial
-      ? selectedPackage.packageType === PACKAGE_TYPE.ANNUAL && selectedPackage.product.pricePerMonthString
-        ? t('paywall.renewalNoticeTrialAnnual', {
-          count: selectedTrialCount,
-          price: selectedPackage.product.priceString,
-          monthly: selectedPackage.product.pricePerMonthString,
-        })
-        : t('paywall.renewalNoticeTrial', {
-          count: selectedTrialCount,
-          price: selectedPackage.product.priceString,
-          period: t(`paywall.periodLabel.${selectedPackage.packageType.toLowerCase()}`, { defaultValue: '' }),
-        })
-      : t('paywall.renewalNotice', {
-        price: selectedPackage.product.priceString,
-        period: t(`paywall.periodLabel.${selectedPackage.packageType.toLowerCase()}`, { defaultValue: '' }),
-      })
+  const selectedPeriod = selectedPackage
+    ? t(`paywall.periodLabel.${selectedPackage.packageType.toLowerCase()}`, { defaultValue: '' })
+    : '';
+  // Essai confirmé : le prix débité ensuite se lit aussi bien que « gratuit ».
+  // La feuille du store ne doit rien apprendre à l'utilisateur.
+  const trialPriceLine = selectedPackage && hasFreeTrial
+    ? t('paywall.trialPriceLine', {
+      count: selectedTrialCount,
+      price: selectedPackage.product.priceString,
+      period: selectedPeriod,
+    })
     : null;
+  const selectedMonthlyPrice = selectedPackage?.packageType === PACKAGE_TYPE.ANNUAL
+    ? selectedPackage.product.pricePerMonthString
+    : null;
+  const renewalNotice = !selectedPackage
+    ? null
+    : trialPriceLine
+      ? [
+        selectedMonthlyPrice ? t('paywall.perMonthEquivalent', { price: selectedMonthlyPrice }) : null,
+        t('paywall.cancelAnytime'),
+      ].filter(Boolean).join(' · ')
+      : t('paywall.renewalNotice', { price: selectedPackage.product.priceString, period: selectedPeriod });
 
   /**
    * Économie de l'annuel face au mensuel, en pourcentage.
@@ -389,7 +396,8 @@ export function PaywallView({
             paddingBottom:
               TRIAL_CONVERSION_FOOTER_RESERVED_HEIGHT
               + insets.bottom
-              + ONBOARDING_CTA_BOTTOM_GAP,
+              + ONBOARDING_CTA_BOTTOM_GAP
+              + (hasFreeTrial ? TRIAL_PRICE_RESERVED_HEIGHT : 0),
           },
         ]}
       >
@@ -458,9 +466,14 @@ export function PaywallView({
             disabled={!selectedPackage}
             leadingContent={(
               renewalNotice ? (
-                <Text style={styles.renewalNotice} numberOfLines={2}>
-                  {renewalNotice}
-                </Text>
+                <>
+                  {trialPriceLine ? (
+                    <Text style={styles.trialPriceLine}>{trialPriceLine}</Text>
+                  ) : null}
+                  <Text style={styles.renewalNotice} numberOfLines={2}>
+                    {renewalNotice}
+                  </Text>
+                </>
               ) : null
             )}
             bottomContent={(
@@ -732,6 +745,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
+  },
+  trialPriceLine: {
+    color: Colors.light.text,
+    fontFamily: 'Degular',
+    fontSize: font(18),
+    lineHeight: font(23),
+    textAlign: 'center',
   },
   renewalNotice: {
     paddingHorizontal: 8,

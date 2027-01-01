@@ -1161,8 +1161,20 @@
     "renewalNotice": "{{price}} per {{period}}. Cancel anytime in Settings.",
     "renewalNoticeTrial_one": "1 day free, then {{price}} per {{period}}. Cancel anytime.",
     "renewalNoticeTrial_other": "{{count}} days free, then {{price}} per {{period}}. Cancel anytime.",
-    "renewalNoticeTrialAnnual_one": "1 day free, then {{price}} per year ({{monthly}}/month). Cancel anytime.",
-    "renewalNoticeTrialAnnual_other": "{{count}} days free, then {{price}} per year ({{monthly}}/month). Cancel anytime.",
+    "trialPriceLine_one": "{{count}} day free, then {{price}} per {{period}}",
+    "trialPriceLine_other": "{{count}} days free, then {{price}} per {{period}}",
+    "cancelAnytime": "cancel anytime",
+    "cancelReason": {
+      "title": "What stopped you?",
+      "subtitle": "Your answer helps us improve CookEat.",
+      "options": {
+        "price": "The price",
+        "forget_to_cancel": "I might forget to cancel",
+        "not_convinced": "I’m not convinced yet",
+        "other": "Another reason"
+      },
+      "skip": "Skip"
+    },
     "discountApplied": "discount applied",
     "terms": "Terms",
     "privacy": "Privacy",

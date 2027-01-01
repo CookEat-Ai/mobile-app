@@ -1161,8 +1161,20 @@
     "renewalNotice": "{{price}} pro {{period}}. Jederzeit in den Einstellungen kündbar.",
     "renewalNoticeTrial_one": "1 Tag kostenlos, danach {{price}} pro {{period}}. Jederzeit kündbar.",
     "renewalNoticeTrial_other": "{{count}} Tage kostenlos, danach {{price}} pro {{period}}. Jederzeit kündbar.",
-    "renewalNoticeTrialAnnual_one": "1 Tag kostenlos, danach {{price}} pro Jahr ({{monthly}}/Monat). Jederzeit kündbar.",
-    "renewalNoticeTrialAnnual_other": "{{count}} Tage kostenlos, danach {{price}} pro Jahr ({{monthly}}/Monat). Jederzeit kündbar.",
+    "trialPriceLine_one": "{{count}} Tag kostenlos, danach {{price}} pro {{period}}",
+    "trialPriceLine_other": "{{count}} Tage kostenlos, danach {{price}} pro {{period}}",
+    "cancelAnytime": "jederzeit kündbar",
+    "cancelReason": {
+      "title": "Was hat dich abgehalten?",
+      "subtitle": "Deine Antwort hilft uns, CookEat zu verbessern.",
+      "options": {
+        "price": "Der Preis",
+        "forget_to_cancel": "Ich könnte vergessen zu kündigen",
+        "not_convinced": "Ich bin noch nicht überzeugt",
+        "other": "Ein anderer Grund"
+      },
+      "skip": "Überspringen"
+    },
     "discountApplied": "Rabatt angewendet",
     "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutz",
