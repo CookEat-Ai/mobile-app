@@ -51,7 +51,9 @@ export default function ProfileScreen() {
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [isCurrencyModalVisible, setIsCurrencyModalVisible] = useState(false);
   const preferredCurrency = usePreferredCurrency();
-  const sheetHeaderInset = useSheetHeaderInset();
+  const subscriptionSheet = useSheetHeaderInset();
+  const languageSheet = useSheetHeaderInset();
+  const promoSheet = useSheetHeaderInset();
   const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
   const [isPromoModalVisible, setIsPromoModalVisible] = useState(false);
   const [isMealRemindersVisible, setIsMealRemindersVisible] = useState(false);
@@ -429,6 +431,7 @@ export default function ProfileScreen() {
             <View style={styles.modalOverlayInner}>
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View
+                  onLayout={subscriptionSheet.onLayout}
                   style={[
                     styles.modalContent,
                     {
@@ -437,12 +440,14 @@ export default function ProfileScreen() {
                     }
                   ]}
                 >
-                  <AppScreenHeading title={t('profile.mySubscription')} action={<NavigationIconButton kind="close"
+                  <View style={{ paddingRight: subscriptionSheet.headerInset }}>
+                    <AppScreenHeading title={t('profile.mySubscription')} action={<NavigationIconButton kind="close"
                       style={styles.modalCloseButton}
                       onPress={closeSubscriptionModal}
                       accessibilityRole="button"
                       accessibilityLabel={t('common.close')}
                      />} />
+                  </View>
 
                   <ScrollView
                     style={styles.modalScrollView}
@@ -511,12 +516,13 @@ export default function ProfileScreen() {
             <View style={styles.modalOverlayInner}>
               <TouchableWithoutFeedback>
                 <View
+                  onLayout={languageSheet.onLayout}
                   style={[
                     styles.modalContent,
                     { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: screenHeight - insets.top - 24 },
                   ]}
                 >
-                  <View style={{ paddingRight: sheetHeaderInset }}>
+                  <View style={{ paddingRight: languageSheet.headerInset }}>
                     <AppScreenHeading title={t('profile.language')} action={<NavigationIconButton kind="close"
                       style={styles.modalCloseButton}
                       onPress={() => setIsLanguageModalVisible(false)}
@@ -566,6 +572,7 @@ export default function ProfileScreen() {
             <View style={styles.modalOverlayInner}>
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View
+                  onLayout={promoSheet.onLayout}
                   style={[
                     styles.modalContent,
                     {
@@ -574,7 +581,9 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <AppScreenHeading title={t('profile.promoCodeTitle')} action={<NavigationIconButton kind="close" onPress={closePromoModal} />} />
+                  <View style={{ paddingRight: promoSheet.headerInset }}>
+                    <AppScreenHeading title={t('profile.promoCodeTitle')} action={<NavigationIconButton kind="close" onPress={closePromoModal} />} />
+                  </View>
 
                   <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalBody}>
                     <View style={styles.promoInputContainer}>

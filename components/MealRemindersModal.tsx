@@ -28,7 +28,7 @@ export function MealRemindersModal({ visible, onClose }: { visible: boolean; onC
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const headerInset = useSheetHeaderInset();
+  const { headerInset, onLayout } = useSheetHeaderInset();
   const [times, setTimes] = useState<MealReminderTimes | null>(null);
   const [saved, setSaved] = useState<MealReminderTimes | null>(null);
   const [defaults, setDefaults] = useState(DEFAULT_TIMES);
@@ -84,7 +84,7 @@ export function MealRemindersModal({ visible, onClose }: { visible: boolean; onC
     <TouchableWithoutFeedback onPress={onClose}>
       <View style={styles.overlay}>
         <TouchableWithoutFeedback>
-          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: height - insets.top - 24 }]}>
+          <View onLayout={onLayout} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: height - insets.top - 24 }]}>
             <View style={{ paddingRight: headerInset }}>
               <AppScreenHeading title={t('mealReminders.title')} action={<NavigationIconButton kind="close" onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} />} />
             </View>

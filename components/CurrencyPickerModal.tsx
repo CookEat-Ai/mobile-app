@@ -16,7 +16,7 @@ export function CurrencyPickerModal({ visible, onClose }: { visible: boolean; on
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const headerInset = useSheetHeaderInset();
+  const { headerInset, onLayout } = useSheetHeaderInset();
   const current = usePreferredCurrency();
   const device = deviceCurrency();
   const select = (value: CurrencyOption | null) => {
@@ -31,7 +31,7 @@ export function CurrencyPickerModal({ visible, onClose }: { visible: boolean; on
     <TouchableWithoutFeedback onPress={onClose}>
       <View style={styles.overlay}>
         <TouchableWithoutFeedback>
-          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: height - insets.top - 24 }]}>
+          <View onLayout={onLayout} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16, maxHeight: height - insets.top - 24 }]}>
             <View style={{ paddingRight: headerInset }}>
               <AppScreenHeading title={t('currency.title')} action={<NavigationIconButton kind="close" onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} />} />
               <Text style={styles.help}>{t('currency.help')}</Text>
