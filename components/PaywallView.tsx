@@ -28,6 +28,7 @@ import {
   ONBOARDING_CTA_BOTTOM_GAP,
 } from '../constants/Layout';
 import { contentColumn, useResponsive } from '../hooks/useResponsive';
+import { useCameraInset } from '../hooks/useSheetHeaderInset';
 import { getPrivacyPolicyUrl, getTermsUrl } from '../config/legal';
 import type { PaywallCopy } from '../services/paywallCopy';
 import {
@@ -67,6 +68,7 @@ type Props = {
 
 /** L'annuel reste le choix recommandé, le mensuel l'alternative principale. */
 const PACKAGE_ORDER: string[] = [PACKAGE_TYPE.ANNUAL, PACKAGE_TYPE.MONTHLY, PACKAGE_TYPE.WEEKLY];
+const CONTENT_PADDING = 24;
 const PLAN_BORDER_COLOR = designTheme.line;
 /** Ligne de prix d'un essai confirmé, jusqu'à deux lignes en allemand ou en grand texte. */
 const TRIAL_PRICE_RESERVED_HEIGHT = 46;
@@ -121,6 +123,7 @@ export function PaywallView({
   // Le paywall couvre maintenant tout l'écran sur les deux plateformes : la
   // croix doit donc tenir compte de la vraie zone système, y compris sur iOS.
   const overlayHeaderInset = getPaywallCloseTopInset(insets.top);
+  const cameraInset = useCameraInset(FORM_CONTENT_MAX_WIDTH, CONTENT_PADDING);
 
   const language = i18n.language || 'en';
 
@@ -420,7 +423,7 @@ export function PaywallView({
         ) : null}
 
         {discountPercent ? (
-          <View style={styles.discountHero}>
+          <View style={[styles.discountHero, { marginRight: cameraInset }]}>
             <Text style={styles.discountHeroValue} numberOfLines={1} adjustsFontSizeToFit>
               −{discountPercent}%
             </Text>
@@ -430,10 +433,10 @@ export function PaywallView({
 
         {/* Le statut d'essai est présenté par le plan, le CTA et la mention de
             renouvellement sans écraser la promesse liée au parcours d'entrée. */}
-        <Text style={[styles.headline, isShortScreen && styles.headlineCompact]}>
+        <Text style={[styles.headline, isShortScreen && styles.headlineCompact, { marginRight: cameraInset }]}>
           {copy.headline}
         </Text>
-        <Text style={styles.subheadline}>{copy.subheadline}</Text>
+        <Text style={[styles.subheadline, { marginRight: cameraInset }]}>{copy.subheadline}</Text>
 
         <PaywallTestimonial
           testimonialKey={copy.testimonialKey}
@@ -538,7 +541,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     ...contentColumn(FORM_CONTENT_MAX_WIDTH),
-    paddingHorizontal: 24,
+    paddingHorizontal: CONTENT_PADDING,
   },
   discountHero: {
     alignSelf: 'center',

@@ -25,6 +25,7 @@ import {
 import { Colors } from '../constants/Colors';
 import { FORM_CONTENT_MAX_WIDTH, font, getPaywallCloseTopInset } from '../constants/Layout';
 import { contentColumn, useResponsive } from '../hooks/useResponsive';
+import { useCameraInset } from '../hooks/useSheetHeaderInset';
 import { getPrivacyPolicyUrl, getTermsUrl } from '../config/legal';
 import { resolveTrialEligibilityForPackage } from '../services/trialEligibility';
 import { PaywallTestimonial } from './PaywallTestimonial';
@@ -33,6 +34,7 @@ import {
   PAYWALL_CTA_HORIZONTAL_INSET,
 } from './onboarding/TrialConversionFooter';
 
+const CONTENT_PADDING = 24;
 const PLAN_CARD_TOP_INSET = 12;
 const PLAN_CARD_BORDER_WIDTH = 3;
 
@@ -117,6 +119,7 @@ export function ExitOfferPaywallView({
   // Cette variante partage le contrat plein écran du paywall principal : la
   // position de fermeture part de la vraie safe area sur iOS comme sur Android.
   const closeTopInset = getPaywallCloseTopInset(insets.top);
+  const cameraInset = useCameraInset(FORM_CONTENT_MAX_WIDTH, CONTENT_PADDING);
   const hasCloseAction = onClose !== undefined;
   const [canClose, setCanClose] = useState(hasCloseAction && closeDelayMs === 0);
   const [planRibbonHeight, setPlanRibbonHeight] = useState(0);
@@ -297,18 +300,18 @@ export function ExitOfferPaywallView({
           </Animated.View>
         ) : null}
 
-        <Text style={[styles.title, isShortScreen && styles.titleCompact]}>
+        <Text style={[styles.title, isShortScreen && styles.titleCompact, { marginRight: cameraInset }]}>
           {t('paywall.exitOffer.title')}
         </Text>
 
         {shownDiscountPercent !== null ? (
-          <View style={styles.badgeArea}>
+          <View style={[styles.badgeArea, { paddingRight: cameraInset }]}>
             <Sparkle size={26} color={Colors.light.text} style={[styles.sparkle, { top: 18, left: 8 }]} />
             <Sparkle size={16} color="#C9BFA0" style={[styles.sparkle, { top: 58, left: 34 }]} />
             <Sparkle size={11} color="#C9BFA0" style={[styles.sparkle, { bottom: 22, left: 16 }]} />
-            <Sparkle size={30} color={Colors.light.text} style={[styles.sparkle, { top: 12, right: 6 }]} />
-            <Sparkle size={15} color="#C9BFA0" style={[styles.sparkle, { bottom: 30, right: 30 }]} />
-            <Sparkle size={10} color="#C9BFA0" style={[styles.sparkle, { bottom: 14, right: 8 }]} />
+            <Sparkle size={30} color={Colors.light.text} style={[styles.sparkle, { top: 12, right: cameraInset + 6 }]} />
+            <Sparkle size={15} color="#C9BFA0" style={[styles.sparkle, { bottom: 30, right: cameraInset + 30 }]} />
+            <Sparkle size={10} color="#C9BFA0" style={[styles.sparkle, { bottom: 14, right: cameraInset + 8 }]} />
 
             <LinearGradient
               colors={['#FFC93F', designTheme.yellow, '#F58A0B']}
@@ -488,7 +491,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     ...contentColumn(FORM_CONTENT_MAX_WIDTH),
-    paddingHorizontal: 24,
+    paddingHorizontal: CONTENT_PADDING,
     paddingTop: 12,
     alignItems: 'center',
   },
