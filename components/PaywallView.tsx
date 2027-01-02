@@ -459,11 +459,10 @@ export function PaywallView({
       <View style={styles.footerDock}>
         <View style={[styles.footer, { paddingBottom: insets.bottom }]}>
           <TrialConversionFooter
-            reassurance={hasFreeTrial ? t('paywall.noPaymentDueNow') : null}
             primaryLabel={hasFreeTrial
               ? t('paywall.startTrial', { count: selectedTrialCount })
               : copy.cta}
-            primarySuffix="👉🏽"
+            primarySuffix={hasFreeTrial ? undefined : '👉🏽'}
             showChevron
             onPrimaryPress={() => selectedPackage && onPurchase(selectedPackage)}
             loading={isPurchasing}

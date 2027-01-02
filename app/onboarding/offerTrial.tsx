@@ -9,8 +9,9 @@ import { feedback } from '../../services/haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Colors } from '../../constants/Colors';
-import { ONBOARDING_CTA_BOTTOM_GAP, rw } from '../../constants/Layout';
+import { CONTENT_MAX_WIDTH, ONBOARDING_CTA_BOTTOM_GAP, rw } from '../../constants/Layout';
 import { contentColumn, useResponsive } from '../../hooks/useResponsive';
+import { useCameraInset } from '../../hooks/useSheetHeaderInset';
 import analytics from '../../services/analytics';
 import { FITNESS_GOALS, type FitnessGoal } from '../../services/nutritionModel';
 import { useOnboardingTrialEligibility } from '../../hooks/useOnboardingTrialEligibility';
@@ -20,6 +21,8 @@ import {
   TrialConversionFooter,
   TRIAL_CONVERSION_FOOTER_RESERVED_HEIGHT,
 } from '../../components/onboarding/TrialConversionFooter';
+
+const CONTENT_PADDING = 24;
 
 /**
  * Écran d'entrée dans la fin de tunnel : « on aimerait que tu essaies ».
@@ -39,6 +42,7 @@ import {
  */
 export default function OfferTrialScreen() {
   const insets = useSafeAreaInsets();
+  const cameraInset = useCameraInset(CONTENT_MAX_WIDTH, CONTENT_PADDING);
   const { t } = useTranslation();
   const { layoutWidth, height, isShortScreen } = useResponsive();
   const params = useLocalSearchParams<{ source?: string }>();
@@ -140,7 +144,7 @@ export default function OfferTrialScreen() {
         ]}
       >
         <Animated.View
-          style={[styles.header, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}
+          style={[styles.header, { marginRight: cameraInset, opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}
         >
           <Text style={styles.title}>{t('auditFixes.offerTitle')}</Text>
           <Text style={styles.subtitle}>
@@ -205,7 +209,7 @@ export default function OfferTrialScreen() {
         <View style={styles.bottomSection}>
           <TrialConversionFooter
             reassurance={hasTrial ? t('paywall.noPaymentDueNow') : trial.loading ? null : t('onboarding.offerTrial.standardReassurance')}
-            primaryLabel={t(hasTrial ? 'onboarding.offerTrial.button' : 'onboarding.offerTrial.standardButton')}
+            primaryLabel={t(hasTrial ? 'onboarding.offerTrial.seeTrial' : 'onboarding.offerTrial.standardButton')}
             onPrimaryPress={handleContinue}
             loading={trial.loading}
           />
@@ -224,7 +228,7 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     ...contentColumn(),
-    paddingHorizontal: 24,
+    paddingHorizontal: CONTENT_PADDING,
   },
   header: {
     alignItems: 'center',
@@ -311,7 +315,7 @@ const styles = StyleSheet.create({
   },
   bottomSection: {
     ...contentColumn(),
-    paddingHorizontal: 24,
+    paddingHorizontal: CONTENT_PADDING,
     alignItems: 'center',
   },
 });

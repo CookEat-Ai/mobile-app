@@ -1,4 +1,4 @@
-import { AppTheme as designTheme, AppRadii } from '../../constants/AppTheme';
+import { AppTheme as designTheme } from '../../constants/AppTheme';
 import { CREATOR_PROMO_CODES_ENABLED } from '../../config/storeCompliance';
 import { NavigationIconButton } from '../../components/NavigationIconButton';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -11,12 +11,14 @@ import {
   Platform,
 } from 'react-native';
 import { Colors } from '../../constants/Colors';
-import { ONBOARDING_CTA_BOTTOM_GAP, rw } from '../../constants/Layout';
+import { CONTENT_MAX_WIDTH, ONBOARDING_CTA_BOTTOM_GAP, rw } from '../../constants/Layout';
 import { contentColumn } from '../../hooks/useResponsive';
+import { useCameraInset } from '../../hooks/useSheetHeaderInset';
+import { OnboardingScrollView } from '../../components/onboarding/OnboardingScrollView';
+import { TrialTimeline } from '../../components/onboarding/TrialTimeline';
 import { useTranslation } from 'react-i18next';
 import analytics from '../../services/analytics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSubscription } from '../../hooks/useSubscription';
 import revenueCatService from '../../config/revenuecat';
@@ -29,8 +31,11 @@ import {
   TRIAL_CONVERSION_FOOTER_RESERVED_HEIGHT,
 } from '../../components/onboarding/TrialConversionFooter';
 
+const CONTENT_PADDING = 24;
+
 export default function ReminderScreen() {
   const insets = useSafeAreaInsets();
+  const cameraInset = useCameraInset(CONTENT_MAX_WIDTH, CONTENT_PADDING);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
   const [hasShownPaywall, setHasShownPaywall] = useState(false);
@@ -39,7 +44,20 @@ export default function ReminderScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ source?: string }>();
   const trial = useOnboardingTrialEligibility();
-  const hasFreeTrial = trial.status === 'eligible' && Boolean(trial.days);
+  const trialDays = trial.status === 'eligible' ? trial.days : null;
+  const hasFreeTrial = Boolean(trialDays);
+  // Un code promo ouvre une autre offre : ne pas annoncer le prix standard.
+  const [hasPromoPrice, setHasPromoPrice] = useState(CREATOR_PROMO_CODES_ENABLED);
+  useFocusEffect(
+    useCallback(() => {
+      if (!CREATOR_PROMO_CODES_ENABLED) return;
+      let active = true;
+      void AsyncStorage.getItem('pending_promo_discount')
+        .then((value) => { if (active) setHasPromoPrice(Boolean(value)); })
+        .catch(() => undefined);
+      return () => { active = false; };
+    }, [])
+  );
   const reminderDay = Math.max(1, Math.ceil((trial.days ?? 7) / 2));
 
   useEffect(() => {
@@ -134,8 +152,20 @@ export default function ReminderScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <View
-        style={[
+      <View style={styles.header}>
+        <NavigationIconButton
+          accessibilityRole="button"
+          accessibilityLabel={t('onboarding.reminder.backButton')}
+          hitSlop={10}
+          style={styles.backButton}
+          onPress={handleBack}
+        />
+      </View>
+
+      <OnboardingScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
           styles.content,
           {
             paddingBottom:
@@ -145,17 +175,7 @@ export default function ReminderScreen() {
           },
         ]}
       >
-        <View style={styles.header}>
-          <NavigationIconButton
-            accessibilityRole="button"
-            accessibilityLabel={t('onboarding.reminder.backButton')}
-            hitSlop={10}
-            style={styles.backButton}
-            onPress={handleBack}
-           />
-        </View>
-
-        <View style={styles.mainSection}>
+        {trial.loading ? null : (
           <Animated.View
             style={[
               styles.hero,
@@ -165,30 +185,30 @@ export default function ReminderScreen() {
               },
             ]}
           >
-            <Text style={styles.title}>{t('onboarding.reminder.title')}</Text>
-
-            <View style={styles.notificationVisual}>
-              <Ionicons
-                name="notifications"
-                size={Math.min(rw(0.36), 146)}
-                color="#DCE7D7"
-              />
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>1</Text>
-              </View>
-            </View>
-
-            <Text style={styles.subtitle}>
-              {hasFreeTrial
-                ? t('onboarding.reminder.eligibleSubtitle', { day: reminderDay })
-                : t('onboarding.reminder.pendingSubtitle')}
+            <Text accessibilityRole="header" style={[styles.title, { marginRight: cameraInset }]}>
+              {trialDays
+                ? t('onboarding.reminder.timeline.title', { count: trialDays })
+                : t('onboarding.offerTrial.includedTitle')}
             </Text>
-            <Text style={styles.permissionNote}>
-              {t('onboarding.reminder.permissionNote')}
-            </Text>
+
+            {trialDays ? (
+              <>
+                <TrialTimeline
+                  trialDays={trialDays}
+                  reminderDay={reminderDay}
+                  product={hasPromoPrice ? null : trial.package?.product ?? null}
+                />
+                <Text style={styles.permissionNote}>
+                  {t('onboarding.reminder.permissionNote')}
+                </Text>
+              </>
+            ) : (
+              // Sans essai confirmé par le store, ne rien promettre de gratuit.
+              <Text style={styles.subtitle}>{t('onboarding.offerTrial.standardSubtitle')}</Text>
+            )}
           </Animated.View>
-        </View>
-      </View>
+        )}
+      </OnboardingScrollView>
 
       <Animated.View
         style={[
@@ -198,10 +218,12 @@ export default function ReminderScreen() {
       >
         <View style={styles.bottomSection}>
           <TrialConversionFooter
-            reassurance={t('paywall.noPaymentDueNow')}
-            primaryLabel={t('onboarding.reminder.button')}
-            onPrimaryPress={handleEnableReminder}
-            loading={isRequestingPermission}
+            reassurance={trial.loading
+              ? null
+              : t(hasFreeTrial ? 'paywall.noPaymentDueNow' : 'onboarding.offerTrial.standardReassurance')}
+            primaryLabel={t(hasFreeTrial ? 'onboarding.offerTrial.seeTrial' : 'onboarding.offerTrial.standardButton')}
+            onPrimaryPress={hasFreeTrial ? handleEnableReminder : openPaywall}
+            loading={trial.loading || isRequestingPermission}
           />
         </View>
       </Animated.View>
@@ -214,14 +236,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: designTheme.cream,
   },
+  scroll: { flex: 1 },
   content: {
-    flex: 1,
+    flexGrow: 1,
     ...contentColumn(),
-    paddingHorizontal: 24,
-    justifyContent: 'space-between',
+    paddingHorizontal: CONTENT_PADDING,
+    justifyContent: 'center',
   },
   header: {
+    ...contentColumn(),
     height: 52,
+    paddingHorizontal: CONTENT_PADDING,
     justifyContent: 'center',
   },
   backButton: {
@@ -230,12 +255,6 @@ const styles = StyleSheet.create({
     marginLeft: -10,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  mainSection: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingBottom: 20,
   },
   hero: {
     width: '100%',
@@ -252,38 +271,8 @@ const styles = StyleSheet.create({
       android: { fontFamily: 'Degular' },
     }),
   },
-  notificationVisual: {
-    width: rw(0.58),
-    height: rw(0.58),
-    maxWidth: 230,
-    maxHeight: 230,
-    marginTop: 34,
-    marginBottom: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: rw(0.035),
-    right: rw(0.015),
-    width: rw(0.17),
-    height: rw(0.17),
-    maxWidth: 68,
-    maxHeight: 68,
-    borderRadius: AppRadii.pill,
-    backgroundColor: Colors.light.button,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: designTheme.cream,
-  },
-  notificationBadgeText: {
-    color: designTheme.onPrimary,
-    fontSize: Math.min(rw(0.09), 38),
-    lineHeight: Math.min(rw(0.1), 42),
-    fontFamily: 'Degular',
-  },
   subtitle: {
+    marginTop: 14,
     maxWidth: 380,
     fontSize: Math.min(rw(0.044), 18),
     lineHeight: Math.min(rw(0.058), 24),
@@ -303,10 +292,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+    backgroundColor: designTheme.cream,
   },
   bottomSection: {
     ...contentColumn(),
-    paddingHorizontal: 24,
+    paddingHorizontal: CONTENT_PADDING,
     alignItems: 'center',
   },
 });

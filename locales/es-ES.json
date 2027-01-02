@@ -1088,13 +1088,12 @@
     "selectPlanTitle": "Selecciona un plan",
     "selectPlanDescription": "Selecciona un plan antes de continuar.",
     "loading": "Cargando...",
-    "tryFree": "Empezar GRATIS",
     "noPaymentDueNow": "No se realizará ningún cobro ahora",
     "trialHeadline_one": "Desbloquea todas las funciones",
     "trialHeadline_other": "Desbloquea todas las funciones",
     "trialSubheadline": "Planifica comidas y compras y estima las calorías y proteínas de tu plato con una foto.",
-    "startTrial_one": "Empezar GRATIS",
-    "startTrial_other": "Empezar GRATIS",
+    "startTrial_one": "Empezar mi día de prueba",
+    "startTrial_other": "Empezar mis {{count}} días de prueba",
     "unlimitedRecipes": "Recetas ilimitadas",
     "saveRecipes": "Guarda tus recetas",
     "customFilter": "Filtro personalizado",
@@ -1375,7 +1374,15 @@
       "lossPersonalizationDescription": "Se perderán todas las opciones personalizadas que has seleccionado. ¿Seguro que quieres continuar?",
       "continueAnyway": "Continuar de todos modos",
       "goBack": "Volver",
-      "subtitle": "Siempre que las notificaciones estén activadas"
+      "subtitle": "Siempre que las notificaciones estén activadas",
+      "timeline": {
+        "title_one": "Tu prueba de 1 día, sin sorpresas",
+        "title_other": "Tu prueba de {{count}} días, sin sorpresas",
+        "today": "Tienes acceso a todo CookEat. No se cobra nada.",
+        "midpoint": "Te enviamos una notificación para recordarte que tu prueba va a terminar.",
+        "renewal": "Empieza tu suscripción de un año, salvo que la canceles antes.",
+        "annualPrice": "{{price}} al año"
+      }
     },
     "notifications": {
       "permissionDeniedTitle": "Permisos denegados",
@@ -1424,7 +1431,8 @@
           "nutrition": "Referencias para equilibrar tus comidas"
         }
       },
-      "standardReassurance": "Elige una suscripción en el siguiente paso"
+      "standardReassurance": "Elige una suscripción en el siguiente paso",
+      "seeTrial": "Ver mi prueba"
     },
     "generationDemo": {
       "badge": "Función adicional",

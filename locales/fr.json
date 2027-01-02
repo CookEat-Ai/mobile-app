@@ -1094,13 +1094,12 @@
     "selectPlanTitle": "Sélectionne un plan",
     "selectPlanDescription": "Sélectionne un plan avant de continuer.",
     "loading": "Chargement...",
-    "tryFree": "Commence GRATUITEMENT",
     "noPaymentDueNow": "Aucun paiement requis aujourd'hui",
     "trialHeadline_one": "Débloque toutes les fonctionnalités",
     "trialHeadline_other": "Débloque toutes les fonctionnalités",
     "trialSubheadline": "Planifie tes repas, prépare tes courses et estime les calories et protéines de ton assiette avec une photo.",
-    "startTrial_one": "Commence GRATUITEMENT",
-    "startTrial_other": "Commence GRATUITEMENT",
+    "startTrial_one": "Démarrer mon jour d’essai",
+    "startTrial_other": "Démarrer mes {{count}} jours d’essai",
     "unlimitedRecipes": "Recettes illimitées",
     "saveRecipes": "Sauvegarde tes recettes",
     "customFilter": "Filtre personnalisé",
@@ -1381,7 +1380,15 @@
       "lossPersonalizationDescription": "Tes préférences seront perdues. Veux-tu vraiment continuer ?",
       "continueAnyway": "Continuer quand même",
       "goBack": "Retourner",
-      "subtitle": "Tant que les notifications sont activées"
+      "subtitle": "Tant que les notifications sont activées",
+      "timeline": {
+        "title_one": "Ton essai d’un jour, sans surprise",
+        "title_other": "Ton essai de {{count}} jours, sans surprise",
+        "today": "Tu as accès à tout CookEat. Rien n’est débité.",
+        "midpoint": "On t’envoie une notification pour te rappeler la fin de ton essai.",
+        "renewal": "Ton abonnement d’un an commence, sauf si tu annules avant.",
+        "annualPrice": "{{price}} par an"
+      }
     },
     "notifications": {
       "permissionDeniedTitle": "Permissions refusées",
@@ -1430,7 +1437,8 @@
           "nutrition": "Des repères pour équilibrer tes repas"
         }
       },
-      "standardReassurance": "Abonnement à choisir à l’étape suivante"
+      "standardReassurance": "Abonnement à choisir à l’étape suivante",
+      "seeTrial": "Voir mon essai"
     },
     "generationDemo": {
       "badge": "Fonctionnalité supplémentaire",

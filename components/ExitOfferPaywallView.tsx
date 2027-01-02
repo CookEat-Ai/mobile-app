@@ -255,6 +255,9 @@ export function ExitOfferPaywallView({
   const periodSuffix = pack
     ? t(`paywall.per.${pack.packageType.toLowerCase()}`, { defaultValue: '' })
     : '';
+  const periodLabel = pack
+    ? t(`paywall.periodLabel.${pack.packageType.toLowerCase()}`, { defaultValue: '' })
+    : '';
   const durationLabel = pack
     ? t(`paywall.exitOffer.duration.${pack.packageType.toLowerCase()}`, { defaultValue: '' })
     : '';
@@ -401,11 +404,21 @@ export function ExitOfferPaywallView({
                   </Text>
                 ) : null}
               </View>
-              <Text style={styles.planPrice} numberOfLines={1} adjustsFontSizeToFit>
+              {/* Pas d'adjustsFontSizeToFit : avec Degular, iOS peut réduire le
+                  prix à quelques pixels (même défaut que sur le paywall). */}
+              <Text style={styles.planPrice}>
                 {pack.product.priceString}
               </Text>
             </View>
           </View>
+        ) : null}
+
+        {/* Même règle que le paywall principal : la feuille du store ne doit
+            rien apprendre sur le prix débité après l'essai. */}
+        {pack && days ? (
+          <Text style={styles.trialPriceLine}>
+            {t('paywall.trialPriceLine', { count: days, price: pack.product.priceString, period: periodLabel })}
+          </Text>
         ) : null}
 
         <TouchableOpacity
@@ -419,9 +432,9 @@ export function ExitOfferPaywallView({
           ) : (
             <View style={styles.ctaContent}>
               <Text style={styles.ctaText} numberOfLines={1} adjustsFontSizeToFit>
-                {withTextSlack(days ? t('paywall.tryFree') : t('paywall.exitOffer.cta'), { keepOnOneLine: true })}
+                {withTextSlack(days ? t('paywall.startTrial', { count: days }) : t('paywall.exitOffer.cta'), { keepOnOneLine: true })}
               </Text>
-              <Text style={styles.ctaEmoji}>👉🏽</Text>
+              {days ? null : <Text style={styles.ctaEmoji}>👉🏽</Text>}
               <AnimatedChevron />
             </View>
           )}
@@ -432,19 +445,11 @@ export function ExitOfferPaywallView({
           <Text style={styles.reassuranceText}>{withTextSlack(t('paywall.exitOffer.noCommitment'))}</Text>
         </View>
 
-        {/* Mention de renouvellement : obligatoire sur un écran d'abonnement. */}
-        {pack ? (
+        {/* Mention de renouvellement : obligatoire sur un écran d'abonnement.
+            Avec un essai, le prix est déjà annoncé en grand au-dessus du bouton. */}
+        {pack && !days ? (
           <Text style={styles.renewalNotice}>
-            {days
-              ? t('paywall.renewalNoticeTrial', {
-                count: days,
-                price: pack.product.priceString,
-                period: t(`paywall.periodLabel.${pack.packageType.toLowerCase()}`, { defaultValue: '' }),
-              })
-              : t('paywall.renewalNotice', {
-                price: pack.product.priceString,
-                period: t(`paywall.periodLabel.${pack.packageType.toLowerCase()}`, { defaultValue: '' }),
-              })}
+            {t('paywall.renewalNotice', { price: pack.product.priceString, period: periodLabel })}
           </Text>
         ) : null}
 
@@ -704,6 +709,13 @@ const styles = StyleSheet.create({
     fontSize: font(14),
     fontFamily: 'CronosProBold',
     color: Colors.light.text,
+  },
+  trialPriceLine: {
+    fontSize: font(18),
+    lineHeight: font(23),
+    fontFamily: 'Degular',
+    color: Colors.light.text,
+    textAlign: 'center',
   },
   renewalNotice: {
     fontSize: font(11),

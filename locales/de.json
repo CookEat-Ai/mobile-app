@@ -1088,13 +1088,12 @@
     "selectPlanTitle": "Tarif auswählen",
     "selectPlanDescription": "Wähle einen Tarif aus, bevor du fortfährst.",
     "loading": "Wird geladen ...",
-    "tryFree": "KOSTENLOS starten",
     "noPaymentDueNow": "Jetzt keine Zahlung fällig",
     "trialHeadline_one": "Alle Funktionen freischalten",
     "trialHeadline_other": "Alle Funktionen freischalten",
     "trialSubheadline": "Plane Mahlzeiten und Einkäufe und schätze die Kalorien und das Protein auf deinem Teller per Foto.",
-    "startTrial_one": "KOSTENLOS starten",
-    "startTrial_other": "KOSTENLOS starten",
+    "startTrial_one": "Meinen Testtag starten",
+    "startTrial_other": "Meine {{count}} Testtage starten",
     "unlimitedRecipes": "Unbegrenzte Rezepte",
     "saveRecipes": "Deine Rezepte speichern",
     "customFilter": "Individueller Filter",
@@ -1375,7 +1374,15 @@
       "lossPersonalizationDescription": "Alle von dir ausgewählten personalisierten Einstellungen gehen verloren. Möchtest du wirklich fortfahren?",
       "continueAnyway": "Trotzdem fortfahren",
       "goBack": "Zurück",
-      "subtitle": "Solange Benachrichtigungen aktiviert sind"
+      "subtitle": "Solange Benachrichtigungen aktiviert sind",
+      "timeline": {
+        "title_one": "Dein Testtag, ohne Überraschungen",
+        "title_other": "Deine {{count}} Testtage, ohne Überraschungen",
+        "today": "Du kannst alles in CookEat nutzen. Es wird nichts abgebucht.",
+        "midpoint": "Wir erinnern dich per Benachrichtigung an das Ende deiner Testphase.",
+        "renewal": "Dein Jahresabo beginnt, sofern du nicht vorher kündigst.",
+        "annualPrice": "{{price}} pro Jahr"
+      }
     },
     "notifications": {
       "permissionDeniedTitle": "Berechtigung verweigert",
@@ -1424,7 +1431,8 @@
           "nutrition": "Orientierung für ausgewogene Mahlzeiten"
         }
       },
-      "standardReassurance": "Abo im nächsten Schritt auswählen"
+      "standardReassurance": "Abo im nächsten Schritt auswählen",
+      "seeTrial": "Meine Testphase ansehen"
     },
     "generationDemo": {
       "badge": "Zusatzfunktion",

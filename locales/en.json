@@ -1088,13 +1088,12 @@
     "selectPlanTitle": "Select a plan",
     "selectPlanDescription": "Select a plan before continuing.",
     "loading": "Loading...",
-    "tryFree": "Start for FREE",
     "noPaymentDueNow": "No payment due now",
     "trialHeadline_one": "Unlock every feature",
     "trialHeadline_other": "Unlock every feature",
     "trialSubheadline": "Plan your meals, prepare your shopping list and estimate calories and protein in your plate with a photo.",
-    "startTrial_one": "Start for FREE",
-    "startTrial_other": "Start for FREE",
+    "startTrial_one": "Start my 1-day trial",
+    "startTrial_other": "Start my {{count}}-day trial",
     "unlimitedRecipes": "Unlimited recipes",
     "saveRecipes": "Save your recipes",
     "customFilter": "Custom filter",
@@ -1375,7 +1374,15 @@
       "lossPersonalizationDescription": "All the personalized choices you have selected will be lost. Are you sure you want to continue?",
       "continueAnyway": "Continue anyway",
       "goBack": "Go back",
-      "subtitle": "As long as notifications are enabled"
+      "subtitle": "As long as notifications are enabled",
+      "timeline": {
+        "title_one": "Your 1-day trial, no surprises",
+        "title_other": "Your {{count}}-day trial, no surprises",
+        "today": "You get full access to CookEat. Nothing is charged.",
+        "midpoint": "We send you a notification to remind you that your trial is ending.",
+        "renewal": "Your one-year subscription starts, unless you cancel before then.",
+        "annualPrice": "{{price}} per year"
+      }
     },
     "notifications": {
       "permissionDeniedTitle": "Permissions denied",
@@ -1424,7 +1431,8 @@
           "nutrition": "Guidance for balanced meals"
         }
       },
-      "standardReassurance": "Choose a subscription in the next step"
+      "standardReassurance": "Choose a subscription in the next step",
+      "seeTrial": "See my trial"
     },
     "generationDemo": {
       "badge": "Extra feature",

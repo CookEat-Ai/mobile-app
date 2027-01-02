@@ -1088,13 +1088,12 @@
     "selectPlanTitle": "Selecione um plano",
     "selectPlanDescription": "Selecione um plano antes de continuar.",
     "loading": "Carregando...",
-    "tryFree": "Comece GRÁTIS",
     "noPaymentDueNow": "Nenhum pagamento agora",
     "trialHeadline_one": "Desbloqueie todos os recursos",
     "trialHeadline_other": "Desbloqueie todos os recursos",
     "trialSubheadline": "Planeje refeições e compras e estime as calorias e proteínas do seu prato com uma foto.",
-    "startTrial_one": "Comece GRÁTIS",
-    "startTrial_other": "Comece GRÁTIS",
+    "startTrial_one": "Começar meu dia de teste",
+    "startTrial_other": "Começar meus {{count}} dias de teste",
     "unlimitedRecipes": "Receitas ilimitadas",
     "saveRecipes": "Salve suas receitas",
     "customFilter": "Filtro personalizado",
@@ -1375,7 +1374,15 @@
       "lossPersonalizationDescription": "Todas as escolhas personalizadas que você selecionou serão perdidas. Tem certeza de que deseja continuar?",
       "continueAnyway": "Continuar mesmo assim",
       "goBack": "Voltar",
-      "subtitle": "Desde que as notificações estejam ativadas"
+      "subtitle": "Desde que as notificações estejam ativadas",
+      "timeline": {
+        "title_one": "Seu teste de 1 dia, sem surpresas",
+        "title_other": "Seu teste de {{count}} dias, sem surpresas",
+        "today": "Você tem acesso a todo o CookEat. Nada é cobrado.",
+        "midpoint": "Enviamos uma notificação para lembrar que seu teste está acabando.",
+        "renewal": "Sua assinatura de um ano começa, a menos que você cancele antes.",
+        "annualPrice": "{{price}} por ano"
+      }
     },
     "notifications": {
       "permissionDeniedTitle": "Permissões negadas",
@@ -1424,7 +1431,8 @@
           "nutrition": "Referências para equilibrar suas refeições"
         }
       },
-      "standardReassurance": "Escolha uma assinatura na próxima etapa"
+      "standardReassurance": "Escolha uma assinatura na próxima etapa",
+      "seeTrial": "Ver meu teste"
     },
     "generationDemo": {
       "badge": "Recurso extra",
