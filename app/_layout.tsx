@@ -167,7 +167,10 @@ function QuickActionHandler({ revenueCatReady }: { revenueCatReady: boolean }) {
       await QuickActions.setItems([
         {
           id: TRY_FREE_QUICK_ACTION_ID,
-          title: t(canTryFree ? 'quickActions.tryFree.title' : 'quickActions.discount.title'),
+          // Le lanceur Android coupe les titres au-delà d'une vingtaine de lettres.
+          title: Platform.OS === 'android'
+            ? t('quickActions.androidTitle')
+            : t(canTryFree ? 'quickActions.tryFree.title' : 'quickActions.discount.title'),
           subtitle: Platform.OS === 'ios'
             ? t(canTryFree ? 'quickActions.tryFree.subtitle' : 'quickActions.discount.subtitle')
             : undefined,
