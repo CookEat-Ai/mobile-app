@@ -48,6 +48,9 @@ export const ONBOARDING_CTA_BOTTOM_GAP = 24;
 
 /** Position verticale commune de la croix des paywalls, proche du coin écran. */
 export function getPaywallCloseTopInset(safeAreaTop: number): number {
+  // Sur Android, l'heure occupe le bas de la barre d'état, jusqu'au bord gauche :
+  // remonter la croix comme sur iPhone la poserait dessus.
+  if (Platform.OS === 'android') return Math.max(safeAreaTop, 8);
   return safeAreaTop >= 44
     ? Math.max(safeAreaTop - 24, 8)
     : Math.max(safeAreaTop - 6, 8);

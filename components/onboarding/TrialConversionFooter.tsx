@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/Colors';
 import { ONBOARDING_CTA_BOTTOM_GAP } from '../../constants/Layout';
+import { withTextSlack } from '../../services/textSlack';
 
 type Props = {
   reassurance?: string | null;
@@ -130,7 +131,7 @@ export function TrialConversionFooter({
       {reassurance ? (
         <View style={styles.reassuranceRow}>
           <Ionicons name="checkmark" size={23} color={Colors.light.text} />
-          <Text style={styles.reassuranceText}>{reassurance}</Text>
+          <Text style={styles.reassuranceText}>{withTextSlack(reassurance)}</Text>
         </View>
       ) : null}
 
@@ -151,7 +152,7 @@ export function TrialConversionFooter({
             ]}
           >
             <Text style={styles.primaryLabel} numberOfLines={1} adjustsFontSizeToFit>
-              {primaryLabel}
+              {withTextSlack(primaryLabel, { keepOnOneLine: true })}
             </Text>
             {primarySuffix ? (
               <Text style={styles.primarySuffix}>{primarySuffix}</Text>

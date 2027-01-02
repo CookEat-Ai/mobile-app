@@ -1,4 +1,5 @@
 import { useResponsive } from '../../hooks/useResponsive';
+import { useKeyboardOpen } from '../../hooks/useKeyboardOpen';
 import { AppTheme as designTheme, AppRadii } from '../../constants/AppTheme';
 import { COOKING_LEVELS, MEAL_BUDGETS, normalizeCookingLevel, normalizeMealBudget } from '../../services/cookingPreferences';
 import { EntranceView } from '../../components/motion/Entrance';
@@ -50,7 +51,8 @@ export default function FitnessOnboardingScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { gutter } = useResponsive();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const keyboardOpen = useKeyboardOpen();
   const routeParams = useLocalSearchParams<{ initialStep?: string }>();
   const [answers, setAnswers] = useState<Answers>({ includeSnack: 'false' });
   const [index, setIndex] = useState(0);
@@ -260,10 +262,15 @@ export default function FitnessOnboardingScreen() {
     setTimeout(() => moveTo(index + 1), 180);
   };
 
+  // Petit écran et clavier ouvert : le chiffre saisi passe avant le décor.
+  const compactForKeyboard = keyboardOpen && step.kind === 'number' && windowHeight < 850;
   const showContinue = step.kind !== 'single' || (step.id === SOURCE_STEP_ID && value === 'other');
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior="padding">
+      {/* Le bouton Continuer est en position absolue : il lui faut un parent qui
+          rétrécit avec le clavier, sinon il reste caché derrière. */}
+      <View style={styles.keyboardArea}>
       <View style={[styles.progressHeader, { paddingTop: insets.top + 5 }, step.hideProgress && { display: 'none' }]}>
         <NavigationIconButton onPress={() => {
           if (index > 0) moveTo(index - 1);
@@ -272,8 +279,8 @@ export default function FitnessOnboardingScreen() {
         }} style={styles.backButton} />
         <View style={styles.progressTrackContainer}><OnboardingProgressBar progress={(index + 1) / steps.length} /></View>
       </View>
-      <OnboardingScrollView stepKey={step.id} contentContainerStyle={[styles.scrollContent, { paddingHorizontal: Math.max(24, gutter), paddingTop: step.hideProgress ? insets.top + 18 : 0, paddingBottom: showContinue ? 140 + insets.bottom : 30 + insets.bottom }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEnabled>
-        <Image source={require('../../assets/images/mascot.png')} contentFit="contain" transition={0} style={[styles.progressMascot, step.hideProgress && { display: 'none' }]} />
+      <OnboardingScrollView stepKey={`${step.id}:${compactForKeyboard}`} contentContainerStyle={[styles.scrollContent, { paddingHorizontal: Math.max(24, gutter), paddingTop: step.hideProgress ? insets.top + 18 : 0, paddingBottom: showContinue ? 140 + insets.bottom : 30 + insets.bottom }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEnabled>
+        <Image source={require('../../assets/images/mascot.png')} contentFit="contain" transition={0} style={[styles.progressMascot, (step.hideProgress || compactForKeyboard) && { display: 'none' }]} />
         <Animated.View style={[styles.content, { opacity: contentOpacity }]}>
           {step.kind === 'interstitial' && <Interstitial id={step.id} title={step.title} subtitle={step.subtitle} detail={step.detail} projection={projection} profile={profile} t={t} />}
           {step.kind === 'socialProof' && <SocialProofContent t={t} goal={profile.goal} exit={socialProofExit} windowWidth={windowWidth} />}
@@ -282,9 +289,9 @@ export default function FitnessOnboardingScreen() {
             <>
               {/* The subtitle carries the gap before the choices; a lone title needs the same. */}
               <Text style={[styles.title, !step.subtitle && styles.titleWithoutSubtitle]}>{step.title}</Text>
-              {!!step.subtitle && <Text style={styles.subtitle}>{step.subtitle}</Text>}
+              {!!step.subtitle && <Text style={[styles.subtitle, compactForKeyboard && styles.subtitleCompact]}>{step.subtitle}</Text>}
               {step.kind === 'number' && (
-                <View style={styles.numberRow}>
+                <View style={[styles.numberRow, compactForKeyboard && styles.numberRowCompact]}>
                   <TextInput value={typeof value === 'string' ? value : ''} onChangeText={(text) => { setError(''); setAnswers((old) => ({ ...old, [step.id]: text.replace(',', '.') })); }} keyboardType="decimal-pad" autoFocus maxLength={5} style={styles.numberInput} placeholder="0" placeholderTextColor="#C8BFA5" />
                   <Text style={styles.unit}>{step.unit}</Text>
                 </View>
@@ -311,7 +318,8 @@ export default function FitnessOnboardingScreen() {
           )}
         </Animated.View>
       </OnboardingScrollView>
-      {showContinue && <OnboardingFooter loading={saving} label={step.kind === 'ready' ? t('fitnessOnboarding.ready.cta') : t('onboarding.continue')} onPress={() => void continueFlow()} />}
+      {showContinue && <OnboardingFooter aboveKeyboard={keyboardOpen} loading={saving} label={step.kind === 'ready' ? t('fitnessOnboarding.ready.cta') : t('onboarding.continue')} onPress={() => void continueFlow()} />}
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -387,6 +395,7 @@ function ReadyContent({ title, subtitle, t, windowWidth }: { title: string; subt
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: designTheme.cream },
+  keyboardArea: { flex: 1 },
   progressHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 5, gap: 14 },
   backButton: { width: 36, height: 36, borderRadius: AppRadii.control, backgroundColor: '#F1F2F5', justifyContent: 'center', alignItems: 'center' },
   progressTrackContainer: { flex: 1, height: 36, justifyContent: 'center' },
@@ -410,6 +419,8 @@ const styles = StyleSheet.create({
   checkboxChecked: { borderColor: Colors.light.button, backgroundColor: Colors.light.button },
   numberRow: { alignSelf: 'center', flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 24 },
   numberInput: { minWidth: 160, borderBottomWidth: 3, borderBottomColor: Colors.light.button, color: Colors.light.text, fontFamily: 'Degular', fontSize: 64, textAlign: 'center', padding: 8 },
+  subtitleCompact: { marginTop: 6, marginBottom: 0 },
+  numberRowCompact: { marginTop: 0 },
   unit: { fontFamily: 'CronosPro', fontSize: 24, color: Colors.light.textSecondary },
   sourceDetailInput: { marginTop: 4, minHeight: 56, borderRadius: AppRadii.control, backgroundColor: designTheme.surface, borderWidth: 2, borderColor: Colors.light.button, paddingHorizontal: 18, fontFamily: 'CronosPro', fontSize: 17, color: Colors.light.text },
   error: { marginTop: 18, color: '#C43A32', fontFamily: 'CronosProBold', fontSize: 15, textAlign: 'center' },

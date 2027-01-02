@@ -27,6 +27,7 @@ import { FORM_CONTENT_MAX_WIDTH, font, getPaywallCloseTopInset } from '../consta
 import { contentColumn, useResponsive } from '../hooks/useResponsive';
 import { useCameraInset } from '../hooks/useSheetHeaderInset';
 import { getPrivacyPolicyUrl, getTermsUrl } from '../config/legal';
+import { withTextSlack } from '../services/textSlack';
 import { resolveTrialEligibilityForPackage } from '../services/trialEligibility';
 import { PaywallTestimonial } from './PaywallTestimonial';
 import {
@@ -382,7 +383,7 @@ export function ExitOfferPaywallView({
                   ]}
                   numberOfLines={1}
                 >
-                  {planBadgeLabel}
+                  {withTextSlack(planBadgeLabel, { keepOnOneLine: true })}
                 </Text>
               </View>
             ) : null}
@@ -418,7 +419,7 @@ export function ExitOfferPaywallView({
           ) : (
             <View style={styles.ctaContent}>
               <Text style={styles.ctaText} numberOfLines={1} adjustsFontSizeToFit>
-                {days ? t('paywall.tryFree') : t('paywall.exitOffer.cta')}
+                {withTextSlack(days ? t('paywall.tryFree') : t('paywall.exitOffer.cta'), { keepOnOneLine: true })}
               </Text>
               <Text style={styles.ctaEmoji}>👉🏽</Text>
               <AnimatedChevron />
@@ -428,7 +429,7 @@ export function ExitOfferPaywallView({
 
         <View style={styles.reassuranceRow}>
           <Ionicons name="checkmark" size={16} color={Colors.light.text} />
-          <Text style={styles.reassuranceText}>{t('paywall.exitOffer.noCommitment')}</Text>
+          <Text style={styles.reassuranceText}>{withTextSlack(t('paywall.exitOffer.noCommitment'))}</Text>
         </View>
 
         {/* Mention de renouvellement : obligatoire sur un écran d'abonnement. */}

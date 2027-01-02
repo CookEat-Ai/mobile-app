@@ -10,7 +10,7 @@ import { NavigationIconButton } from '../../components/NavigationIconButton';
 import { feedback } from '../../services/haptics';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -122,7 +122,7 @@ export default function GoalScreen({ onBack }: { onBack?: () => void } = {}) {
       </EntranceView>}
     </ScrollView>
     <Modal visible={modalVisible} transparent onRequestClose={() => { if (!busy) setModalVisible(false); }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.modalOverlay, { paddingTop: insets.top + 16, paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <KeyboardAvoidingView behavior="padding" style={[styles.modalOverlay, { paddingTop: insets.top + 16, paddingBottom: Math.max(insets.bottom, 16) }]}>
         <ScrollView style={{ width: '100%', maxWidth: 420 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}>
           <View style={styles.modalCard}>
             <AppScreenHeading title={t('goal.modalTitle')} action={<NavigationIconButton kind="close" accessibilityLabel={t('weightTracking.cancel')} disabled={busy} onPress={() => setModalVisible(false)} />} />

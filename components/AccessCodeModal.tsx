@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppModal as Modal } from './ui/AppModal';
 import { AppSpinner } from './ui/AppSpinner';
@@ -44,7 +44,7 @@ export function AccessCodeModal({ visible, onClose, onActivated }: Props) {
   const disabled = busy || !code.trim();
 
   return <Modal visible={visible} transparent onRequestClose={close}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
+    <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
       <View style={styles.card}>
         <Text style={appStyles.section}>{t('accessCode.title')}</Text>
         <Text style={appStyles.subtitle}>{t('accessCode.description')}</Text>

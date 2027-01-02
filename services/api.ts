@@ -732,7 +732,7 @@ class ApiService {
     return this.request<{meal:{id:string;title:string;items:import('./mealTracking').PhotoFood[];nutrition:import('./mealTracking').FoodNutrition;mealType:'breakfast'|'lunch'|'snack'|'dinner';estimated:true};catalogue:{status:string;id:string|null}}>(`/recipe/tracking/${encodeURIComponent(scanId)}/confirm`,{method:'POST',body},30000);
   }
   async searchTrackingFoods(search:string) {
-    return this.request<{foods:{foodKey:string;name:string;description:string;sourceId:string;per100g:import('./mealTracking').FoodNutrition}[]}>(`/recipe/tracking/foods?search=${encodeURIComponent(search)}`,{},12000);
+    return this.request<{foods:{foodKey:string;name:string;description:string;sourceId:string;per100g:import('./mealTracking').FoodNutrition}[]}>(`/recipe/tracking/foods?search=${encodeURIComponent(search)}&language=${encodeURIComponent(this.getCurrentLanguage())}`,{},12000);
   }
 
   async processImageIngredients(imageUris: string[]) {

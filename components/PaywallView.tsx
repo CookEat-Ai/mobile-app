@@ -31,6 +31,7 @@ import { contentColumn, useResponsive } from '../hooks/useResponsive';
 import { useCameraInset } from '../hooks/useSheetHeaderInset';
 import { getPrivacyPolicyUrl, getTermsUrl } from '../config/legal';
 import type { PaywallCopy } from '../services/paywallCopy';
+import { withTextSlack } from '../services/textSlack';
 import {
   configuredTrialDays,
   resolveTrialEligibilityForPackages,
@@ -98,7 +99,7 @@ function PlanBadge({ label, selected, borderWidth }: {
       ]}
     >
       <View style={[styles.planBadge, { backgroundColor: selected ? Colors.light.button : PLAN_BORDER_COLOR }]}>
-        <Text style={[styles.planBadgeText, { color: selected ? 'white' : Colors.light.text }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+        <Text style={[styles.planBadgeText, { color: selected ? 'white' : Colors.light.text }]} numberOfLines={1} adjustsFontSizeToFit>{withTextSlack(label, { keepOnOneLine: true })}</Text>
       </View>
     </View>
   );

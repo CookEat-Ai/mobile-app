@@ -18,6 +18,8 @@ type Props = {
   /** Optional text action shown under the main button, as on the other skippable steps. */
   secondaryLabel?: string;
   onSecondaryPress?: () => void;
+  /** Posé sur le clavier : la zone du geste système est déjà couverte par lui. */
+  aboveKeyboard?: boolean;
 };
 
 /**
@@ -33,12 +35,13 @@ export function OnboardingFooter({
   icon,
   secondaryLabel,
   onSecondaryPress,
+  aboveKeyboard = false,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { gutter } = useResponsive();
 
   return (
-    <View style={[styles.footer, { paddingHorizontal: Math.max(24, gutter), paddingBottom: insets.bottom + ONBOARDING_CTA_BOTTOM_GAP, backgroundColor }]}>
+    <View style={[styles.footer, { paddingHorizontal: Math.max(24, gutter), paddingBottom: aboveKeyboard ? 12 : insets.bottom + ONBOARDING_CTA_BOTTOM_GAP, backgroundColor }]}>
       <TouchableOpacity
         accessibilityRole="button"
         activeOpacity={0.82}

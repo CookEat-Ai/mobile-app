@@ -5,7 +5,7 @@ import { PlanningBudgetPicker } from '../../components/planning/PlanningBudgetPi
 import { COOKING_LEVELS, KITCHEN_EQUIPMENT, type CookingLevel, type MealBudget } from '../../services/cookingPreferences';
 import { usePlanningClock } from '../../hooks/usePlanningClock';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { BackHandler, Keyboard, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -180,7 +180,7 @@ export default function ConfigurePlanningScreen() {
   const quickExclusions = ingredientCategories(t).flatMap(category => category.ingredients)
     .filter(item => ['porc', 'lait', 'cacahuete', 'champignon', 'oignon', 'saumon'].includes(item.id));
   const excludedNames = excludedIngredients.split(',').map(name => name.trim()).filter(Boolean);
-  return <KeyboardAvoidingView style={appStyles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+  return <KeyboardAvoidingView style={appStyles.screen} behavior="padding">
     <PlanningFlowHeader onBack={back} progress={(index + 1) / steps.length} />
     {goal && step !== 'goal' && <Text style={[styles.goal, { paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right }]}>{GOAL_EMOJI[goal]} {t('planningFlow.goal', { goal: t(`fitnessOnboarding.options.goal.${goal}`) })}</Text>}
     <OnboardingScrollView stepKey={`${step}:${pantryStage}`} style={[styles.fill, { marginLeft: insets.left, marginRight: insets.right }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}
