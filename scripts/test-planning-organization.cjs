@@ -3,13 +3,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
+// Horloge figée au lundi testé : avec la vraie date, la semaine du 28/12/2026
+// finit par être passée et chaque déplacement est refusé à juste titre.
+const RealDate = Date;
+const FIXED_NOW = new RealDate(2026, 11, 28, 8).getTime();
+class FixedDate extends RealDate {
+  constructor(...args) { super(...(args.length ? args : [FIXED_NOW])); }
+  static now() { return FIXED_NOW; }
+}
 const timeRules = { exports: {} };
-vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../services/planning-time.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: timeRules.exports, Date, Intl });
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../services/planning-time.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: timeRules.exports, Date: FixedDate, Intl });
 const display = { exports: {} };
-vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../services/planningDisplay.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: display.exports, Date, Intl, require: () => timeRules.exports });
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../services/planningDisplay.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: display.exports, Date: FixedDate, Intl, require: () => timeRules.exports });
 const mod = { exports: {} };
 const source = fs.readFileSync(path.join(__dirname, '../services/planningOrganization.ts'), 'utf8');
-vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports: mod.exports, Date, require: () => display.exports });
+vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports: mod.exports, Date: FixedDate, require: () => display.exports });
 const { movePlanningMeal, planningPlacements, planningEditableDays } = mod.exports;
 const meals = [
   { slotId: 'monday', dayIndex: 0, mealType: 'lunch', position: 0, status: 'ready', servings: 2, calories: 600, ingredients: [{ name: 'rice', quantity: '100g' }] },
