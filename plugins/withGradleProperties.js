@@ -16,7 +16,7 @@ function withCustomGradleProperties(config) {
       {
         type: "property",
         key: "org.gradle.jvmargs",
-        value: "-Xmx4096m -XX:MaxMetaspaceSize=512m",
+        value: "-Xmx4096m -XX:MaxMetaspaceSize=1536m",
       },
     ]
 
