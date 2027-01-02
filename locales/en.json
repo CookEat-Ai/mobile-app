@@ -323,11 +323,11 @@
   },
   "quickActions": {
     "tryFree": {
-      "title": "TRY FOR FREE 🎁",
-      "subtitle": "7-day free trial with 80% off!"
+      "title": "GET THE REDUCED PRICE 🎁",
+      "subtitle": "7-day free trial, then a reduced price!"
     },
     "discount": {
-      "title": "GET 80% OFF 🎁",
+      "title": "GET THE REDUCED PRICE 🎁",
       "subtitle": "CookEat's discounted annual offer"
     }
   },

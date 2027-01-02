@@ -323,11 +323,11 @@
   },
   "quickActions": {
     "tryFree": {
-      "title": "TESTE GRATUITEMENT 🎁",
-      "subtitle": "7j d’essai gratuit avec une offre à −80 % !"
+      "title": "PROFITE DU PRIX RÉDUIT 🎁",
+      "subtitle": "7j d’essai gratuit, puis un prix réduit !"
     },
     "discount": {
-      "title": "PROFITE DE −80 % 🎁",
+      "title": "PROFITE DU PRIX RÉDUIT 🎁",
       "subtitle": "L’offre annuelle CookEat à prix réduit"
     }
   },

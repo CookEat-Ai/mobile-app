@@ -226,21 +226,13 @@ export function ExitOfferPaywallView({
   }, [pack, basePack]);
 
   /**
-   * Remise affichée dans la pastille : l'écart au tarif mensuel, pas la remise
-   * sur le prix catalogue annuel.
-   *
-   * C'est la comparaison que fait l'utilisateur qui hésite — il raisonne en
-   * mensualité, pas en prix annuel — et c'est celle que la ligne juste en
-   * dessous explicite, pour que le pourcentage ne reste pas suspendu en l'air.
-   * Le prix barré, lui, reste le tarif annuel plein : il répond à une autre
-   * question, « combien coûte ce plan d'habitude ».
-   *
-   * Repli sur la remise annuelle à défaut de mensuel, puis `null` : sans prix
-   * de référence chargé, la pastille disparaît au lieu d'afficher un
-   * pourcentage figé dans le code. Ce serait le seul chiffre de l'écran à ne
-   * pas suivre un changement de tarif — donc le seul à pouvoir mentir.
+   * Remise affichée dans la pastille : la vraie baisse par rapport au prix
+   * barré juste en dessous. L'écart au tarif mensuel (−80 %) gonflait la remise
+   * au moment de payer. Il ne sert que de repli quand le prix barré manque, et
+   * la ligne sous le prix précise alors à quoi il se compare.
    */
-  const shownDiscountPercent = vsMonthlyPercent ?? vsAnnualPercent;
+  const shownDiscountPercent = vsAnnualPercent ?? vsMonthlyPercent;
+  const comparesToMonthly = vsAnnualPercent === null && vsMonthlyPercent !== null;
   const days = pack ? trialDays : null;
   // Comme sur Dhikr Me, l'essai confirmé est l'information commerciale la
   // plus forte de la carte : sa durée réelle prime sur la remise. Un compte
@@ -346,7 +338,7 @@ export function ExitOfferPaywallView({
           </View>
         ) : null}
 
-        {vsMonthlyPercent ? (
+        {comparesToMonthly ? (
           <Text style={styles.priceComparison}>
             {t('paywall.exitOffer.vsMonthly', { percent: vsMonthlyPercent })}
           </Text>

@@ -323,11 +323,11 @@
   },
   "quickActions": {
     "tryFree": {
-      "title": "PRUÉBALO GRATIS 🎁",
-      "subtitle": "¡Prueba gratuita de 7 días con un 80 % de descuento!"
+      "title": "APROVECHA EL PRECIO REDUCIDO 🎁",
+      "subtitle": "¡7 días de prueba gratis y luego un precio reducido!"
     },
     "discount": {
-      "title": "OBTÉN UN 80 % DE DESCUENTO 🎁",
+      "title": "APROVECHA EL PRECIO REDUCIDO 🎁",
       "subtitle": "Oferta anual con descuento de CookEat"
     }
   },

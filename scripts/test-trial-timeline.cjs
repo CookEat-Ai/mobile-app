@@ -32,6 +32,13 @@ vm.runInNewContext(ts.transpileModule(read('services/zeroPrice.ts'), {
   // Une remise par code promo ne doit jamais afficher le prix standard.
   assert.match(read('app/onboarding/reminder.tsx'), /product=\{hasPromoPrice \? null : /);
   assert.match(read('components/ExitOfferPaywallView.tsx'), /styles\.trialPriceLine/);
+  // La pastille suit le prix barré, pas l'écart au tarif mensuel.
+  assert.match(read('components/ExitOfferPaywallView.tsx'), /shownDiscountPercent = vsAnnualPercent \?\? vsMonthlyPercent/);
+  // Le raccourci de l'icône mène à cette offre : il n'annonce aucun pourcentage.
+  for (const locale of ['fr', 'en', 'de', 'es-ES', 'es-MX', 'pt-BR']) {
+    const { quickActions } = JSON.parse(read(`locales/${locale}.json`));
+    assert.doesNotMatch(JSON.stringify(quickActions), /%/, `${locale}: pourcentage figé dans le raccourci`);
+  }
   // Degular + ajustement automatique rendait le prix illisible sur iPhone.
   assert.doesNotMatch(read('components/ExitOfferPaywallView.tsx'), /styles\.planPrice\}[^>]*adjustsFontSizeToFit/);
   console.log('Trial timeline: 6 locales, zero price, promo and exit offer passed.');
